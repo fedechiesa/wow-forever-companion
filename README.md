@@ -1,5 +1,7 @@
 # WoW Forever Companion
 
+> **Portfolio overview (English):** A market intelligence engineering project for World of Warcraft auction data. Focuses on ingestion contracts, historical persistence and explainable market statistics; real-world integration remains under validation.
+
 Operación de lanzamiento: [runbook PowerShell](docs/LAUNCH_DAY_RUNBOOK.md) y
 [ensayo sintético de extremo a extremo](docs/PHASE_6_PRELAUNCH_READINESS.md).
 La validación del WTF real, primer `/reload` e identidad económica auténtica sigue pendiente.
