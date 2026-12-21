@@ -1428,9 +1428,9 @@
     "properties": {
       "contract": {
         "type": "string",
-        "const": "5c1-v1",
+        "const": "5c1-v2",
         "title": "Contract",
-        "default": "5c1-v1"
+        "default": "5c1-v2"
       },
       "dataset": {
         "type": "string",
@@ -1559,9 +1559,9 @@
     "properties": {
       "contract": {
         "type": "string",
-        "const": "5c1-v1",
+        "const": "5c1-v2",
         "title": "Contract",
-        "default": "5c1-v1"
+        "default": "5c1-v2"
       },
       "dataset": {
         "type": "string",
@@ -1688,9 +1688,9 @@
     "properties": {
       "contract": {
         "type": "string",
-        "const": "5c1-v1",
+        "const": "5c1-v2",
         "title": "Contract",
-        "default": "5c1-v1"
+        "default": "5c1-v2"
       },
       "dataset": {
         "type": "string",
@@ -1785,9 +1785,9 @@
       "native_l": {
         "anyOf": [
           {
-            "type": "integer",
-            "maximum": 2147483647.0,
-            "minimum": 0.0
+            "type": "string",
+            "maxLength": 19,
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
           },
           {
             "type": "null"
@@ -1798,9 +1798,9 @@
       "native_h": {
         "anyOf": [
           {
-            "type": "integer",
-            "maximum": 2147483647.0,
-            "minimum": 0.0
+            "type": "string",
+            "maxLength": 19,
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
           },
           {
             "type": "null"
@@ -1824,9 +1824,9 @@
       "native_m": {
         "anyOf": [
           {
-            "type": "integer",
-            "maximum": 2147483647.0,
-            "minimum": 0.0
+            "type": "string",
+            "maxLength": 19,
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
           },
           {
             "type": "null"
@@ -1837,9 +1837,9 @@
       "minimum_copper": {
         "anyOf": [
           {
-            "type": "integer",
-            "maximum": 2147483647.0,
-            "minimum": 0.0
+            "type": "string",
+            "maxLength": 19,
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
           },
           {
             "type": "null"
@@ -1886,13 +1886,92 @@
     ],
     "title": "EvidenceFact"
   },
+  "EvidenceItemsPage": {
+    "properties": {
+      "contract": {
+        "type": "string",
+        "const": "5c1-v2",
+        "title": "Contract",
+        "default": "5c1-v2"
+      },
+      "dataset": {
+        "type": "string",
+        "enum": [
+          "simulated",
+          "stress_test",
+          "launch"
+        ],
+        "title": "Dataset"
+      },
+      "limit": {
+        "type": "integer",
+        "maximum": 100.0,
+        "minimum": 1.0,
+        "title": "Limit"
+      },
+      "offset": {
+        "type": "integer",
+        "maximum": 2147483647.0,
+        "minimum": 0.0,
+        "title": "Offset"
+      },
+      "has_more": {
+        "type": "boolean",
+        "title": "Has More"
+      },
+      "market_id": {
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,18}$",
+        "title": "Market Id"
+      },
+      "export_id": {
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,18}$",
+        "title": "Export Id"
+      },
+      "total_items": {
+        "type": "integer",
+        "maximum": 200000.0,
+        "minimum": 0.0,
+        "title": "Total Items"
+      },
+      "item_count": {
+        "type": "integer",
+        "maximum": 100.0,
+        "minimum": 0.0,
+        "title": "Item Count"
+      },
+      "items": {
+        "items": {
+          "$ref": "#/components/schemas/EvidenceFact"
+        },
+        "type": "array",
+        "maxItems": 10000,
+        "title": "Items"
+      }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "dataset",
+      "limit",
+      "offset",
+      "has_more",
+      "market_id",
+      "export_id",
+      "total_items",
+      "item_count",
+      "items"
+    ],
+    "title": "EvidenceItemsPage"
+  },
   "EvidenceReceiptsPage": {
     "properties": {
       "contract": {
         "type": "string",
-        "const": "5c1-v1",
+        "const": "5c1-v2",
         "title": "Contract",
-        "default": "5c1-v1"
+        "default": "5c1-v2"
       },
       "dataset": {
         "type": "string",

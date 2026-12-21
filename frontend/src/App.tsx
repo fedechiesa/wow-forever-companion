@@ -15,7 +15,7 @@ import { useResource } from "./features/market/useResource";
 import { EvidenceDashboard } from "./features/evidence/EvidenceDashboard";
 
 export function App() {
-  const [view, setView] = useState<"history" | "evidence">("history");
+  const [view, setView] = useState<"history" | "evidence">(() => window.location.hash === "#evidence" ? "evidence" : "history");
   return <><nav className="view-nav" aria-label="Secciones del companion"><button aria-pressed={view === "history"} onClick={() => setView("history")}>Análisis histórico</button><button aria-pressed={view === "evidence"} onClick={() => setView("evidence")}>Evidencia de mercado</button></nav>{view === "history" ? <HistoricalDashboard/> : <EvidenceDashboard/>}</>;
 }
 

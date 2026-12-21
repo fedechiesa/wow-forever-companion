@@ -43,7 +43,7 @@ def ts(schema):
 collect("MarketMetricsResponse")
 collect("MarketSignalsResponse")
 collect("SeriesDiscoveryResponse")
-for response in ("EvidenceMarketsPage", "EvidenceStatesPage", "EvidenceFactsPage", "EvidenceReceiptsPage"):
+for response in ("EvidenceMarketsPage", "EvidenceStatesPage", "EvidenceFactsPage", "EvidenceItemsPage", "EvidenceReceiptsPage"):
     collect(response)
 collect("CatalogPage")
 lines = ["// Generated from FastAPI OpenAPI. Run scripts/generate-api-contracts.py; do not edit."]

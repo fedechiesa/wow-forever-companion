@@ -6,6 +6,7 @@ import { StatusPanel } from "../../components/StatusPanel";
 import { useResource, type Resource } from "../market/useResource";
 import { collectStateFacts, groupEvidenceItems } from "./items";
 import { EvidenceItemsTable } from "./EvidenceItemsTable";
+import { CaptureOperations } from "./CaptureOperations";
 
 const api = createEvidenceApi(apiBaseUrl);
 const catalogApi = createCatalogApi(apiBaseUrl);
@@ -32,24 +33,32 @@ export function EvidenceDashboard() {
   const [receiptsOffset, setReceiptsOffset] = useState(0);
   const [showReceipts, setShowReceipts] = useState(false);
   const [retry, setRetry] = useState(0);
+  const [itemsOffset, setItemsOffset] = useState(0);
+  const [itemSearch, setItemSearch] = useState("");
   const reload = () => setRetry(n => n+1);
   const markets = useResource(dataset ? `evidence:markets:${dataset}:${marketsOffset}:${retry}` : null, signal => api.markets(dataset as EvidenceDataset, marketsOffset, signal));
   const market = markets.status === "success" ? markets.data.items.find(m => m.id === marketId) : undefined;
   const states = useResource(market ? `evidence:states:${dataset}:${marketId}:${statesOffset}:${retry}` : null, signal => api.states(dataset as EvidenceDataset, marketId, statesOffset, signal));
   const state = states.status === "success" ? states.data.items.find(s => s.id === stateId) : undefined;
-  const facts = useResource(state ? `evidence:items:${dataset}:${marketId}:${stateId}:${retry}` : null, async signal => {
+  const facts = useResource(state ? `evidence:items:${dataset}:${marketId}:${stateId}:${retry}:${itemsOffset}:${itemSearch}` : null, async signal => {
+    if (state!.native_fact_count>200000) {
+      const page=await api.items(dataset as EvidenceDataset,marketId,stateId,itemsOffset,itemSearch,signal);
+      return { items:groupEvidenceItems(page.items), remote:{search:itemSearch,total:page.total_items,offset:itemsOffset,hasMore:page.has_more,
+        onSearch:(value:string)=>{setItemSearch(value);setItemsOffset(0);},onPage:setItemsOffset} };
+    }
     const rows = await collectStateFacts((offset, requestSignal) => api.facts(dataset as EvidenceDataset, marketId, stateId, offset, requestSignal), state!.native_fact_count, signal);
-    return groupEvidenceItems(rows);
+    return {items:groupEvidenceItems(rows),remote:undefined};
   });
   const receipts = useResource(state && showReceipts ? `evidence:receipts:${dataset}:${marketId}:${stateId}:${receiptsOffset}:${retry}` : null, signal => api.receipts(dataset as EvidenceDataset, marketId, stateId, receiptsOffset, signal));
   const catalog = useResource(state && dataset === "launch" ? `catalog:${dataset}:${marketId}:${stateId}:${retry}` : null, catalogApi);
-  function resetState() { setStateId(""); setReceiptsOffset(0); setShowReceipts(false); }
+  function resetState() { setItemsOffset(0); setItemSearch(""); setStateId(""); setReceiptsOffset(0); setShowReceipts(false); }
   function resetMarket() { setMarketId(""); setStatesOffset(0); resetState(); }
 
   return <div className="app-shell evidence-shell">
     <header className="topbar"><a className="brand" href="#evidence-main"><span className="brand-mark" aria-hidden="true">W<span>◇</span></span><span>WOW FOREVER<small>COMPANION</small></span></a><span className="topbar-section">Evidencia de mercado</span><span className="badge neutral">Sólo lectura</span></header>
     <main id="evidence-main">
       <section className="hero evidence-hero"><div><p className="eyebrow">El archivo del mercado</p><h1>Evidencia de mercado.</h1><p>Mínimos guardados y disponibilidad observada.<br/>No representan la oferta disponible ahora.</p></div></section>
+      <CaptureOperations/>
       <section className="panel evidence-selection" aria-labelledby="evidence-selection-title">
         <div className="panel-heading"><h2 id="evidence-selection-title">Elegí qué evidencia explorar</h2></div>
         <div className="evidence-controls">
@@ -70,7 +79,7 @@ export function EvidenceDashboard() {
           <p className="evidence-warning" role="note">{dataset === "simulated" ? "Datos sintéticos. " : dataset === "stress_test" ? "Datos de estrés; no representan el lanzamiento. " : "Dataset de lanzamiento declarado. "}Precios guardados, sin oferta en vivo. La disponibilidad no indica ventas.</p>
           <Progress resource={facts} onRetry={reload}/>
           {catalog.status === "error" && <p className="muted">Catálogo local no disponible; se muestran IDs. <button onClick={reload}>Reintentar</button></p>}
-          {facts.status === "success" && (!facts.data.length ? <StatusPanel title="Sin items con datos">El mercado puede estar vacío dentro de un estado que contiene otros mercados.</StatusPanel> : <EvidenceItemsTable key={`${dataset}:${marketId}:${stateId}`} items={facts.data} catalog={catalog.status === "success" ? catalog.data : undefined}/>)}
+          {facts.status === "success" && (!facts.data.items.length && !facts.data.remote ? <StatusPanel title="Sin items con datos">El mercado puede estar vacío dentro de un estado que contiene otros mercados.</StatusPanel> : <EvidenceItemsTable key={`${dataset}:${marketId}:${stateId}`} items={facts.data.items} remote={facts.data.remote} catalog={catalog.status === "success" ? catalog.data : undefined}/>)}
         </section>
         <details className="panel evidence-provenance" open={showReceipts} onToggle={e => setShowReceipts(e.currentTarget.open)}><summary>Procedencia y recepciones · información avanzada</summary>
           <p>{state.item_count} estructuras de item · {state.native_fact_count} hechos · {state.receipt_count} recepciones. Reglas {market!.ruleset} · etiqueta nativa {state.native_label}.</p>
@@ -83,6 +92,6 @@ export function EvidenceDashboard() {
         </details>
       </>}
     </main>
-    <footer><span>WoW Forever Companion · Evidencia de mercado</span><span>Sin sincronización, predicciones ni oferta en vivo</span></footer>
+    <footer><span>WoW Forever Companion · Evidencia de mercado</span><span>Captura local independiente · precios guardados</span></footer>
   </div>;
 }
