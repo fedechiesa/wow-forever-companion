@@ -9,6 +9,7 @@ from app.api.partial import router as partial_router
 from app.api.market import router as market_router
 from app.api.evidence import router as evidence_router
 from app.api.catalog import router as catalog_router
+from app.api.capture import router as capture_router
 from app.core.config import settings
 
 
@@ -31,6 +32,7 @@ def create_app() -> FastAPI:
     app.include_router(market_router)
     app.include_router(evidence_router)
     app.include_router(catalog_router)
+    app.include_router(capture_router)
     return app
 
 

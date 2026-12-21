@@ -39,7 +39,7 @@ class CaptureProvenance(BaseModel):
     model_config = ConfigDict(extra="forbid")
     version: Literal[1] = 1
     source_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
-    format_version: Literal["340", "341"]
+    format_version: Literal["340", "341", "357"]
     source_id: str = Field(min_length=1, max_length=200)
     region: str = Field(min_length=1, max_length=100)
     dataset: Literal["real", "simulated", "stress_test", "launch"]
@@ -102,9 +102,9 @@ class CaptureProvenance(BaseModel):
         if ((self.capture_phase == "stress_test") != (self.dataset == "stress_test")
                 or (self.capture_phase == "simulated") != (self.dataset == "simulated")):
             raise ValueError("capture phase and dataset disagree")
-        if self.dataset == "stress_test" and self.format_version != "341":
+        if self.dataset == "stress_test" and self.format_version not in ("341", "357"):
             raise ValueError("stress_test persistence requires format 341")
-        if self.dataset == "launch" and (self.capture_phase != "launch" or self.format_version != "341"):
+        if self.dataset == "launch" and (self.capture_phase != "launch" or self.format_version not in ("341", "357")):
             raise ValueError("launch dataset requires launch phase and format 341")
         if (self.codec_producer != "unverified") != (self.codec_producer_evidence_ref is not None):
             raise ValueError("a known codec producer requires separate evidence; unknown has none")

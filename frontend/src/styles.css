@@ -1442,3 +1442,11 @@ footer i {
   .evidence-item-table .evidence-item-row>td::before { content:attr(data-label); display:block; font-size:.72rem; color:var(--muted); margin-bottom:7px }
   .evidence-shell .evidence-table .coin-amount { gap:7px }
 }
+:root { --capture-table-border: #34424b; }
+.capture-operations { margin-bottom: 24px; }
+.capture-operations > details > label { display: block; margin: 16px 0; }
+.capture-operations select, .capture-operations input { display: block; width: min(100%, 760px); margin-top: 8px; }
+.capture-table-scroll { overflow-x: auto; }
+.capture-table { width: 100%; border-collapse: collapse; }
+.capture-table th, .capture-table td { padding: 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--capture-table-border); }
+.capture-table .money-value { display: inline-block; }

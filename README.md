@@ -2,6 +2,24 @@
 
 > **Portfolio overview (English):** A market intelligence engineering project for World of Warcraft auction data. Focuses on ingestion contracts, historical persistence and explainable market statistics; real-world integration remains under validation.
 
+**Fase 7 — PARTIALLY READY (01/12/2026):** [integración 357 y ensayo realista](docs/PHASE_7_REAL_MARKET_INTEGRATION.md).
+Circuito probado con 600000 hechos sintéticos en PostgreSQL aislado, precios
+BIGINT/strings exactos y dashboard paginado. La primera importación auténtica
+sigue bloqueada por contexto y requiere autorización específica posterior.
+No hay ingestión automática. Los antecedentes de 341/prelaunch se conservan abajo.
+
+**01/12/2026: autoarranque Windows instalado y habilitado para el usuario actual.** Operación actual:
+[watcher Windows](docs/WINDOWS_CAPTURE_RUNBOOK.md). Reutiliza el archivador y
+watcher existentes, admite bloques CBOR observados en Auctionator 357 y conserva
+originales con SHA-256. No necesita PostgreSQL, FastAPI ni React.
+
+Desde la raíz: `scripts\watcher_status.ps1` o `scripts\Capture.ps1 Status|Start|Stop`.
+`Capture.ps1 PlanStartup` muestra la tarea propuesta; instalar con
+`Capture.ps1 EnableStartup -Approved` **sólo después de autorización explícita**.
+La instalación autorizada conservó la instancia activa y sus cuatro capturas.
+La ingestión automática a PostgreSQL continúa sin autorizar. Los antecedentes del
+07/11 están en [captura real](docs/REAL_CAPTURE_OPERATION.md).
+
 Operación de lanzamiento: [runbook PowerShell](docs/LAUNCH_DAY_RUNBOOK.md) y
 [ensayo sintético de extremo a extremo](docs/PHASE_6_PRELAUNCH_READINESS.md).
 La validación del WTF real, primer `/reload` e identidad económica auténtica sigue pendiente.

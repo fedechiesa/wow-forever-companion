@@ -6,7 +6,7 @@ import type { EvidenceItem } from "./items";
 import { filterEvidenceItems } from "./items";
 
 const PAGE_SIZE = 25;
-const money = (value: number | null, compact = false) => value === null ? <span className="muted">Sin dato</span> : <MoneyValue value={value} compact={compact}/>;
+const money = (value: string | number | null, compact = false) => value === null ? <span className="muted">Sin dato</span> : <MoneyValue value={value} compact={compact}/>;
 
 function ItemDetails({ item }: { item: EvidenceItem }) {
   const [open, setOpen] = useState(false);
@@ -62,8 +62,12 @@ function ItemRow({ item, metadata }: { item: EvidenceItem; metadata?: CatalogIte
     </tr>;
 }
 
-export function EvidenceItemsTable({ items, catalog = [] }: { items: EvidenceItem[]; catalog?: CatalogItem[] }) {
-  const [search, setSearch] = useState("");
+export interface RemoteItems {
+  search: string; total: number; offset: number; hasMore: boolean;
+  onSearch: (value: string) => void; onPage: (offset: number) => void;
+}
+export function EvidenceItemsTable({ items, catalog = [], remote }: { items: EvidenceItem[]; catalog?: CatalogItem[]; remote?: RemoteItems }) {
+  const [search, setSearch] = useState(remote?.search ?? "");
   const [page, setPage] = useState(0);
   const [now, setNow] = useState(Date.now() / 1000);
   useEffect(() => {
@@ -76,16 +80,18 @@ export function EvidenceItemsTable({ items, catalog = [] }: { items: EvidenceIte
   // Plain item IDs only: no inferred binding to gear variants or pet species.
   const lookup = (item: EvidenceItem) => item.kind === "item" && item.key === item.externalId ? metadata.get(item.externalId) : undefined;
   const filtered = useMemo(() => {
+    if (remote) return items;
     const terms = search.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
     return items.filter(item => terms.every(term => filterEvidenceItems([item], term).length || lookup(item)?.name.toLocaleLowerCase().includes(term)));
-  }, [items, search, metadata]);
-  const currentPage = Math.min(page, Math.max(0, Math.ceil(filtered.length / PAGE_SIZE) - 1));
+  }, [items, search, metadata, remote]);
+  const currentPage = remote ? Math.floor(remote.offset/PAGE_SIZE) : Math.min(page, Math.max(0, Math.ceil(filtered.length / PAGE_SIZE) - 1));
   const offset = currentPage * PAGE_SIZE;
-  const visible = filtered.slice(offset, offset + PAGE_SIZE);
+  const visible = remote ? filtered : filtered.slice(offset, offset + PAGE_SIZE);
   return <div className="evidence-items">
     <div className="evidence-item-tools">
-      <label>Buscar item<input type="search" value={search} placeholder="ID, nombre verificado o variante…" onChange={e => { setSearch(e.target.value); setPage(0); }}/></label>
-      <p role="status">{filtered.length} de {items.length} items con datos</p>
+      <label>Buscar item<input type="search" value={search} placeholder={remote ? "ID o variante…" : "ID, nombre verificado o variante…"} onChange={e => { setSearch(e.target.value); setPage(0); }}/></label>
+      {remote && <button onClick={() => remote.onSearch(search)}>Buscar</button>}
+      <p role="status">{filtered.length} de {remote?.total ?? items.length} items con datos</p>
     </div>
     <p className="muted evidence-name-note">{items.some(item => lookup(item)) ? "Nombres consultados al proveedor; compatibilidad con el build de captura no verificada. Variantes y mascotas conservan sus IDs." : "Sin catálogo verificado asociado: se muestran IDs."}</p>
     {!filtered.length ? <p className="status-panel" role="status">Sin coincidencias. Probá otro ID o variante.</p> : <div className="evidence-table-scroll" role="region" tabIndex={0} aria-label="Items del estado seleccionado">
@@ -94,9 +100,9 @@ export function EvidenceItemsTable({ items, catalog = [] }: { items: EvidenceIte
         <tbody>{visible.map(item => <ItemRow key={item.key} item={item} metadata={lookup(item)}/>)}</tbody>
       </table>
     </div>}
-    {(filtered.length > PAGE_SIZE || currentPage > 0) && <nav className="evidence-pages" aria-label="Páginas de items">
-      <button disabled={!currentPage} onClick={() => setPage(currentPage-1)}>Anterior · items</button><span>Página {currentPage+1}</span>
-      <button disabled={offset+PAGE_SIZE >= filtered.length} onClick={() => setPage(currentPage+1)}>Siguiente · items</button>
+    {(remote ? remote.hasMore || remote.offset > 0 : filtered.length > PAGE_SIZE || currentPage > 0) && <nav className="evidence-pages" aria-label="Páginas de items">
+      <button disabled={!currentPage} onClick={() => remote ? remote.onPage(Math.max(0,remote.offset-PAGE_SIZE)) : setPage(currentPage-1)}>Anterior · items</button><span>Página {currentPage+1}</span>
+      <button disabled={remote ? !remote.hasMore : offset+PAGE_SIZE >= filtered.length} onClick={() => remote ? remote.onPage(remote.offset+PAGE_SIZE) : setPage(currentPage+1)}>Siguiente · items</button>
     </nav>}
   </div>;
 }

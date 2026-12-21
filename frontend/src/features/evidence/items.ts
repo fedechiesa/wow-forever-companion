@@ -7,7 +7,7 @@ export interface EvidenceItem {
   key: string;
   externalId: string;
   kind: EvidenceFact["key_kind"];
-  lastMinimum: number | null;
+  lastMinimum: string | null;
   history: EvidenceFact[];
   facts: EvidenceFact[];
 }

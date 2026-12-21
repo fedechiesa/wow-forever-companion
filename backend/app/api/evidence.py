@@ -3,7 +3,7 @@ from typing import Annotated, Literal
 import re
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, ValidationError, PlainSerializer, WithJsonSchema, field_validator, model_validator
 import psycopg
 
 from app.db.connection import connect
@@ -14,6 +14,7 @@ Dataset = Literal["simulated", "stress_test", "launch"]
 Id = Annotated[str, Field(pattern=r"^[1-9][0-9]{0,18}$")]
 Hash = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 Value = Annotated[int, Field(strict=True, ge=0, le=2147483647)]
+Price = Annotated[int, Field(strict=True, ge=0, le=9223372036854775807), PlainSerializer(str, return_type=str, when_used="json"), WithJsonSchema({"type":"string","pattern":"^(0|[1-9][0-9]{0,18})$","maxLength":19}, mode="serialization")]
 Selector = Annotated[int, Path(gt=0, le=9223372036854775807)]
 Limit = Annotated[int, Query(ge=1, le=100)]
 Offset = Annotated[int, Query(ge=0, le=2147483647)]
@@ -61,11 +62,11 @@ class EvidenceFact(PublicModel):
     external_item_id: str
     key_kind: Literal["item", "gear_level", "gear_suffix", "pet"]
     scan_day: Value | None
-    native_l: Value | None
-    native_h: Value | None
+    native_l: Price | None
+    native_h: Price | None
     native_a: Value | None
-    native_m: Value | None
-    minimum_copper: Value | None
+    native_m: Price | None
+    minimum_copper: Price | None
     minimum_origin: Literal["l", "h_fallback"] | None
     native_fact_count: int = Field(ge=1, le=4)
 
@@ -90,7 +91,7 @@ class EvidenceReceipt(PublicModel):
 
 
 class EvidencePage(PublicModel):
-    contract: Literal["5c1-v1"] = "5c1-v1"
+    contract: Literal["5c1-v2"] = "5c1-v2"
     dataset: Dataset
     limit: int = Field(ge=1, le=100)
     offset: int = Field(ge=0, le=2147483647)
@@ -112,6 +113,14 @@ class EvidenceFactsPage(EvidencePage):
     items: list[EvidenceFact] = Field(max_length=100)
 
 
+class EvidenceItemsPage(EvidencePage):
+    market_id: Id
+    export_id: Id
+    total_items: int = Field(ge=0, le=200000)
+    item_count: int = Field(ge=0, le=100)
+    items: list[EvidenceFact] = Field(max_length=10000)
+
+
 class EvidenceReceiptsPage(EvidencePage):
     market_id: Id
     export_id: Id
@@ -119,7 +128,8 @@ class EvidenceReceiptsPage(EvidencePage):
 
 
 def _query_fields(request: Request):
-    if set(request.query_params) - {"dataset", "limit", "offset"} or any(
+    allowed = {"dataset", "limit", "offset"} | ({"search"} if request.url.path.endswith("/items") else set())
+    if set(request.query_params) - allowed or any(
             len(request.query_params.getlist(key)) != 1 for key in request.query_params):
         raise HTTPException(422, "Unknown or repeated evidence query parameter")
 
@@ -173,3 +183,16 @@ def receipts(market_id: Selector, export_id: Selector, dataset: Dataset, limit: 
     return _read(lambda reader: _page(EvidenceReceiptsPage,
         reader.web_receipts(export_id, market_id, dataset, limit=limit+1, offset=offset), dataset, limit, offset,
         market_id=str(market_id), export_id=str(export_id)))
+
+
+@router.get("/markets/{market_id}/states/{export_id}/items", response_model=EvidenceItemsPage)
+def items(market_id: Selector, export_id: Selector, dataset: Dataset, limit: Limit = 25, offset: Offset = 0,
+          search: str = Query(default="", max_length=100)):
+    def operation(reader):
+        rows, total, count = reader.web_item_facts(export_id, market_id, dataset, search=search, limit=limit, offset=offset)
+        for row in rows:
+            row["minimum_copper"] = row["native_l"] if row["native_l"] is not None else row["native_h"]
+            row["minimum_origin"] = "l" if row["native_l"] is not None else "h_fallback" if row["native_h"] is not None else None
+        return EvidenceItemsPage(dataset=dataset,market_id=str(market_id),export_id=str(export_id),limit=limit,
+                                 offset=offset,has_more=offset+count<total,total_items=total,item_count=count,items=rows)
+    return _read(operation)

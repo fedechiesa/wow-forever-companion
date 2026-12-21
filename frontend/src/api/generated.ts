@@ -55,23 +55,36 @@ export interface EvidenceFact {
   external_item_id: string;
   key_kind: "item" | "gear_level" | "gear_suffix" | "pet";
   scan_day: number | null;
-  native_l: number | null;
-  native_h: number | null;
+  native_l: string | null;
+  native_h: string | null;
   native_a: number | null;
-  native_m: number | null;
-  minimum_copper: number | null;
+  native_m: string | null;
+  minimum_copper: string | null;
   minimum_origin: "l" | "h_fallback" | null;
   native_fact_count: number;
 }
 
 export interface EvidenceFactsPage {
-  contract?: "5c1-v1";
+  contract?: "5c1-v2";
   dataset: "simulated" | "stress_test" | "launch";
   limit: number;
   offset: number;
   has_more: boolean;
   market_id: string;
   export_id: string;
+  items: Array<EvidenceFact>;
+}
+
+export interface EvidenceItemsPage {
+  contract?: "5c1-v2";
+  dataset: "simulated" | "stress_test" | "launch";
+  limit: number;
+  offset: number;
+  has_more: boolean;
+  market_id: string;
+  export_id: string;
+  total_items: number;
+  item_count: number;
   items: Array<EvidenceFact>;
 }
 
@@ -87,7 +100,7 @@ export interface EvidenceMarket {
 }
 
 export interface EvidenceMarketsPage {
-  contract?: "5c1-v1";
+  contract?: "5c1-v2";
   dataset: "simulated" | "stress_test" | "launch";
   limit: number;
   offset: number;
@@ -112,7 +125,7 @@ export interface EvidenceReceipt {
 }
 
 export interface EvidenceReceiptsPage {
-  contract?: "5c1-v1";
+  contract?: "5c1-v2";
   dataset: "simulated" | "stress_test" | "launch";
   limit: number;
   offset: number;
@@ -144,7 +157,7 @@ export interface EvidenceState {
 }
 
 export interface EvidenceStatesPage {
-  contract?: "5c1-v1";
+  contract?: "5c1-v2";
   dataset: "simulated" | "stress_test" | "launch";
   limit: number;
   offset: number;

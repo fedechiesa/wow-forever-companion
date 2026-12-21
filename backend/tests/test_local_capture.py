@@ -640,3 +640,30 @@ def test_module_does_not_load_database_config_network_or_services(paths):
     result = subprocess.run([sys.executable, "-B", "-c", code], cwd=paths[0].parent,
                             capture_output=True, text=True, timeout=20, env=env)
     assert result.returncode == 0, result.stderr
+
+
+def test_verification_cache_reuses_semantics_but_detects_same_size_tampering(paths, monkeypatch):
+    result=capture(paths)
+    entry=saved(paths,result)
+    archive._VERIFIED_ENTRIES.clear()
+    calls=[]
+    real=archive.CaptureAdapter.decode_bytes
+    def decode(self,*args,**kwargs):
+        calls.append(True)
+        return real(self,*args,**kwargs)
+    monkeypatch.setattr(archive.CaptureAdapter,'decode_bytes',decode)
+    archive._verify_entry(entry)
+    archive._verify_entry(entry)
+    assert len(calls)==1
+    metadata_path=entry/'metadata.json'
+    original=metadata_path.read_bytes()
+    changed=original.replace(b'"item_count":1',b'"item_count":2',1)
+    assert changed!=original and len(changed)==len(original)
+    replace_private_file(metadata_path,changed)
+    metadata_path.chmod(stat.S_IREAD)
+    with pytest.raises(CaptureError):archive._verify_entry(entry)
+    replace_private_file(metadata_path,original);metadata_path.chmod(stat.S_IREAD)
+    original_lua=(entry/'Auctionator.lua').read_bytes()
+    replace_private_file(entry/'Auctionator.lua',original_lua.replace(b'100',b'101',1))
+    (entry/'Auctionator.lua').chmod(stat.S_IREAD)
+    with pytest.raises(CaptureError):archive._verify_entry(entry)

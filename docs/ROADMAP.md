@@ -1,5 +1,16 @@
 # Roadmap
 
+## Estado actual — Fase 7, 01/12/2026
+
+**PARTIALLY READY.** [Informe de integración real](PHASE_7_REAL_MARKET_INTEGRATION.md):
+se reutiliza el linaje v2 para 357, con migración incremental 007, precios exactos
+de 64 bits y paginación de estados grandes. Ensayo de 600000 hechos en un clúster
+nuevo aislado; sin importaciones auténticas ni migraciones en bases existentes.
+El watcher permanece activo. Siguiente paso: revisar contexto económico/fase por
+SHA y pedir autorización específica antes del primer trial auténtico. La futura
+ingestión automática sigue sin activar; no se agregaron tareas Windows.
+Las secciones prelaunch siguientes registran el estado histórico de esas fases.
+
 Este roadmap prioriza aprender rapido y mantener una arquitectura explicable. El objetivo no es construir todas las ideas posibles, sino llegar a una primera version usable de Market Intelligence para el Auction House.
 
 ## Prioridad prelaunch — 28/10/2026
