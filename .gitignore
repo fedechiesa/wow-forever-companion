@@ -42,3 +42,18 @@ data/imports/
 # Logs
 *.log
 
+
+# Private diagnostic output, captures and local tools
+/output/
+/.local/
+/.tools/
+/private/
+/captures/
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*
+*.dump
+*.sql.gz
