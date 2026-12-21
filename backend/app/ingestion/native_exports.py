@@ -4,7 +4,7 @@ This is decoded evidence, not the Lua bytes or a chronological scan snapshot.
 """
 from hashlib import sha256
 import json
-from typing import Literal
+from typing import ClassVar, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -80,6 +80,7 @@ class NativeMarketShape(BaseModel):
 
 
 class NativeExportEvidence(BaseModel):
+    projection_limit: ClassVar[int | None] = None
     model_config = ConfigDict(extra="forbid")
     canonical_version: Literal[1] = 1
     markets: list[NativeMarketShape] = Field(max_length=MAX_OBSERVATIONS)
@@ -126,6 +127,7 @@ class NativeExportEvidence(BaseModel):
         return self
 
     def projected_observations(self):
+        limit = MAX_OBSERVATIONS if self.projection_limit is None else self.projection_limit
         lows = {(f.market_key, f.item_key, f.scan_day): f for f in self.facts if f.native_field == "l"}
         result = []
         for f in self.facts:
@@ -133,10 +135,10 @@ class NativeExportEvidence(BaseModel):
                 continue
             if f.native_field == "h":
                 low = lows.get((f.market_key, f.item_key, f.scan_day), f)
-                if len(result) + 2 > MAX_OBSERVATIONS:
+                if len(result) + 2 > limit:
                     raise ValueError("projection construction limit exceeded")
                 result.append(low.observation(statistic="daily_minimum"))
-            elif len(result) + 1 > MAX_OBSERVATIONS:
+            elif len(result) + 1 > limit:
                 raise ValueError("projection construction limit exceeded")
             result.append(f.observation())
         return result

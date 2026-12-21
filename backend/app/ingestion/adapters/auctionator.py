@@ -69,6 +69,15 @@ class AuctionatorAdapter:
     observation_type = None
     fact_type = None
     evidence_type = None
+    max_observations = None
+    parse_budget_nodes = None
+    source_versions = ("340", "341")
+
+    def _batch_type(self, version):
+        return Auctionator341Batch if version == "341" else PartialBatch
+
+    def _prepare_variables(self, variables, *, budget, serialized_codec):
+        return variables
 
     def load(self, source: Path, **context) -> PartialAdapterResult:
         with Path(source).open("rb") as stream:
@@ -80,15 +89,15 @@ class AuctionatorAdapter:
                    scan_day_zero=None, allow_libcbor=False,
                    serialized_codec=None, source_version="340", provenance=None,
                    raw_reference=None) -> PartialAdapterResult:
-        if source_version not in ("340", "341"):
+        if source_version not in self.source_versions:
             raise FormatError("unsupported Auctionator source version")
-        if dataset == "stress_test" and source_version != "341":
+        if dataset == "stress_test" and source_version not in ("341", "357"):
             raise FormatError("stress_test requires source_version=341")
         decoded = self.decode_bytes(raw, market_mapping=market_mapping,
                                     allow_libcbor=allow_libcbor, serialized_codec=serialized_codec)
         if decoded.simulated_marker and dataset != "simulated":
             raise FormatError("generated simulation must be imported with dataset=simulated")
-        batch_type = Auctionator341Batch if source_version == "341" else PartialBatch
+        batch_type = self._batch_type(source_version)
         batch = batch_type(
             source_type="simulated" if dataset == "simulated" else "auctionator",
             source_id=source_id, source_version=source_version, dataset=dataset, region=region,
@@ -99,7 +108,7 @@ class AuctionatorAdapter:
         )
         provenance = CaptureProvenance.model_validate(provenance.model_dump() if isinstance(provenance, CaptureProvenance)
                                                        else provenance) if provenance is not None else None
-        native = NativeExportEvidence(
+        native = (self.evidence_type or NativeExportEvidence)(
             markets=decoded.native.markets, facts=decoded.native.facts, provenance=provenance,
             input_format=decoded.native.input_format,
             decoder_version=("auctionator-v8-v2" if serialized_codec or source_version == "341" or provenance
@@ -117,18 +126,20 @@ class AuctionatorAdapter:
         if allow_libcbor and serialized_codec is not None:
             raise FormatError("conflicting serialized codec selections")
         simulated = strip_lua_prefix(raw).startswith(b"-- SIMULATED prices and availability;")
-        budget = ParseBudget()
-        variables = LuaReader(raw, budget=budget).parse()
+        budget = ParseBudget() if self.parse_budget_nodes is None else ParseBudget(max_nodes=self.parse_budget_nodes)
+        variables = self._prepare_variables(LuaReader(raw, budget=budget).parse(),
+                                            budget=budget, serialized_codec=serialized_codec)
         db = table(variables.get("AUCTIONATOR_PRICE_DATABASE"))
         if type(db.get(b"__dbversion")) is not int or db[b"__dbversion"] != 8:
             raise FormatError("only verified price database version 8 is supported")
+        limit = MAX_OBSERVATIONS if self.max_observations is None else self.max_observations
         observations = []
         facts, shapes, formats = [], [], set()
         structure_count = 0
 
         def reserve_structure():
             nonlocal structure_count
-            if structure_count >= MAX_OBSERVATIONS:
+            if structure_count >= limit:
                 raise FormatError("native structure construction limit exceeded")
             structure_count += 1
 
@@ -177,7 +188,7 @@ class AuctionatorAdapter:
                     raise FormatError("orphan historical day without h evidence")
 
                 def append(statistic, value, day=None, native_field=None, original_day=None):
-                    if len(observations) >= MAX_OBSERVATIONS:
+                    if len(observations) >= limit:
                         raise FormatError("observation construction limit exceeded")
                     if type(value) is not int:
                         raise FormatError("non-integer prices/availability are unsupported; no rounding is performed")
@@ -187,7 +198,7 @@ class AuctionatorAdapter:
                         statistic=statistic, value=value, scan_day=day,
                     ))
                     if native_field is not None:
-                        if len(facts) >= MAX_OBSERVATIONS:
+                        if len(facts) >= limit:
                             raise FormatError("native fact construction limit exceeded")
                         facts.append((self.fact_type or NativeFact)(
                             **observations[-1].model_dump(), native_field=native_field,

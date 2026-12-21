@@ -70,7 +70,7 @@ def test_native_projection_preserves_zero_and_fallback(client, monkeypatch, low,
     response = client.get("/evidence/v2/markets/1/states/2/facts?dataset=simulated")
     assert response.status_code == 200
     data = response.json()["items"][0]
-    assert data["minimum_copper"] == expected and data["minimum_origin"] == origin
+    assert data["minimum_copper"] == (str(expected) if expected is not None else None) and data["minimum_origin"] == origin
 
 
 def test_undated_m_is_not_assigned_to_bucket(client, monkeypatch):
@@ -78,10 +78,10 @@ def test_undated_m_is_not_assigned_to_bucket(client, monkeypatch):
                native_l=None, native_h=None, native_a=None, native_m=2147483647, native_fact_count=1)
     monkeypatch.setattr(evidence.LocalEvidenceReader, "web_facts", lambda *a, **k: [row])
     result = client.get("/evidence/v2/markets/1/states/2/facts?dataset=simulated").json()["items"][0]
-    assert result["scan_day"] is None and result["minimum_copper"] is None and result["native_m"] == 2147483647
+    assert result["scan_day"] is None and result["minimum_copper"] is None and result["native_m"] == "2147483647"
 
 
-@pytest.mark.parametrize("bad", [2147483648,1.5,True,-1])
+@pytest.mark.parametrize("bad", [9223372036854775808,1.5,True,-1])
 def test_incompatible_public_prices_are_rejected(client, monkeypatch, bad):
     row = dict(item_key="123",external_item_id="123",key_kind="item",scan_day=None,
                native_l=None,native_h=None,native_a=None,native_m=bad,native_fact_count=1)

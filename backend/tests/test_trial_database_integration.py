@@ -28,7 +28,7 @@ def lab():
     with TrialDatabase(dsn, settings.database_url, name) as target:
         with target.connection() as c:
             migrations = c.execute("SELECT id FROM public.schema_migrations ORDER BY id").fetchall()
-            assert len(migrations) == 6
+            assert {r['id'] for r in migrations} == {p.name for p in (Path(__file__).parents[1]/'migrations').glob('*.sql')}
     return dsn, name
 
 

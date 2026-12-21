@@ -54,7 +54,7 @@ def preflight_summary(result):
     metadata = result.local_capture.metadata
     return dict(status="preflight_passed", capture_id=metadata.capture_id,
                 market_sha256=metadata.market_sha256, state_sha256=local_export_identity(result)[0],
-                canonical_version=2, source_version="341", dataset=result.batch.dataset,
+                canonical_version=2, source_version=result.batch.source_version, dataset=result.batch.dataset,
                 native_fact_count=metadata.native_fact_count, market_count=len(metadata.markets),
                 temporal_basis="unknown", native_scan_timestamp=None,
                 import_performed=False, target_verified=False, analytics_enabled=False)

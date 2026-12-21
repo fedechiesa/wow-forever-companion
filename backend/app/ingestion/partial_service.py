@@ -8,6 +8,8 @@ from psycopg.types.json import Jsonb
 from app.db.connection import connect
 from app.db.trial import TrialDatabase
 from app.ingestion.partial_contracts import Auctionator341Batch, PartialBatch
+from app.ingestion.auctionator357 import Auctionator357Batch
+from app.local_capture.decoder import CaptureEvidence
 from app.ingestion.adapters.auctionator import PartialAdapterResult
 from app.ingestion.partial_contracts import PartialImportResult
 from app.ingestion.native_exports import NativeExportEvidence
@@ -17,9 +19,12 @@ from app.ingestion.local_lineage import local_export_identity, validate_local_bi
 class PartialIngestionService:
     deadlock_attempts = 3
 
-    def __init__(self, connection_factory=None, *, redact_errors=False, trial_target=None):
+    def __init__(self, connection_factory=None, *, redact_errors=False, trial_target=None, authorized_capture_sha256=None):
         if trial_target is not None and (not isinstance(trial_target, TrialDatabase) or connection_factory is not None):
             raise ValueError("a TrialDatabase must exclusively own the trial connection")
+        if authorized_capture_sha256 is not None and not re.fullmatch(r"[0-9a-f]{64}", authorized_capture_sha256):
+            raise ValueError("authorization must select one full capture SHA-256")
+        self._authorized_capture_sha256 = authorized_capture_sha256
         self._connection_factory = connection_factory
         self._trial_target = trial_target
         self._redact_errors = redact_errors or trial_target is not None
@@ -47,13 +52,17 @@ class PartialIngestionService:
         # Pydantic trusts existing model instances, including the wider local
         # CaptureObservation subclass. Rebuild *every* batch from dictionaries
         # before a connection, retry or failed-run writer can be reached.
-        batch_type = Auctionator341Batch if result.batch.source_version == "341" else PartialBatch
+        if (result.batch.source_version == "357" and result.batch.dataset != "simulated"
+                and self._authorized_capture_sha256 != result.source_hash):
+            raise ValueError("specific_authentic_capture_authorization_required")
+        batch_type = {"341": Auctionator341Batch, "357": Auctionator357Batch}.get(result.batch.source_version, PartialBatch)
         batch = batch_type.model_validate(result.batch.model_dump())
         result = replace(result, batch=batch)
         if not re.fullmatch(r"[0-9a-f]{64}", result.source_hash):
             raise ValueError("source_hash must be SHA-256")
         if result.native is not None:
-            native = NativeExportEvidence.model_validate(result.native.model_dump())
+            native_type = CaptureEvidence if batch.source_version == "357" else NativeExportEvidence
+            native = native_type.model_validate(result.native.model_dump())
             result = replace(result, native=native)
             if native.provenance is not None:
                 native.provenance.validate_context(result.batch, result.source_hash, native.markets, native.input_format)
@@ -65,7 +74,7 @@ class PartialIngestionService:
                 raise ValueError("native evidence and normalized batch disagree")
         if result.local_capture is not None:
             result = replace(result, local_capture=validate_local_binding(result))
-        elif result.batch.source_version == "341":
+        elif result.batch.source_version in ("341", "357"):
             raise ValueError("format 341 requires verified local market identity and capture lineage")
         for attempt in range(self.deadlock_attempts):
             try:
@@ -93,6 +102,10 @@ class PartialIngestionService:
 
     def _create_run(self, connection, result, status, error=None):
         b = result.batch
+        if b.source_version == "357":
+            ready = connection.execute("SELECT 1 FROM public.schema_migrations WHERE id='007_auctionator_357_bigint.sql'").fetchone()
+            if not ready:
+                raise ValueError("trial destination requires migration 007 for 357")
         if result.local_capture is not None:
             try:
                 ready = connection.execute(
@@ -147,7 +160,7 @@ class PartialIngestionService:
                                     else self._lock_market(connection, b, o))
                 export_id, export_created = self._persist_export(connection, result, markets, items, run_id)
                 changed = 0
-                evidence_hash = result.evidence_hash
+                evidence_hash = result.evidence_hash if result.local_capture is None else None
                 # Stable ordering also reduces deadlocks across overlapping imports.
                 observations = sorted(b.observations, key=lambda o: (
                     o.market_key, o.item_key, -1 if o.scan_day is None else o.scan_day, o.statistic,
@@ -237,14 +250,25 @@ class PartialIngestionService:
                 raise psycopg.errors.CheckViolation("canonical export identity collision or corrupt evidence")
             return header["id"], False
         export_id = inserted["id"]
-        for f in facts:
-            connection.execute(
-                """INSERT INTO partial_export_facts
-                   (export_id,market_id,item_id,market_key,ruleset,item_key,external_item_id,key_kind,
-                    original_item_key,native_field,scan_day,original_day_key,value)
-                   VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
-                (export_id,markets[f.market_key],items[f.item_key],*(getattr(f,key) for key in columns)),
-            )
+        if b.source_version == "357":
+            # Keep every COPY bounded by the existing statement timeout. All
+            # chunks still share the one transaction and normal row triggers.
+            for start in range(0,len(facts),10000):
+                with connection.cursor().copy("""COPY partial_export_facts
+                    (export_id,market_id,item_id,market_key,ruleset,item_key,external_item_id,key_kind,
+                     original_item_key,native_field,scan_day,original_day_key,value) FROM STDIN""") as copy:
+                    for f in facts[start:start+10000]:
+                        copy.write_row((export_id,markets[f.market_key],items[f.item_key],
+                                        *(getattr(f,key) for key in columns)))
+        else:
+            for f in facts:
+                connection.execute(
+                    """INSERT INTO partial_export_facts
+                       (export_id,market_id,item_id,market_key,ruleset,item_key,external_item_id,key_kind,
+                        original_item_key,native_field,scan_day,original_day_key,value)
+                       VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+                    (export_id,markets[f.market_key],items[f.item_key],*(getattr(f,key) for key in columns)),
+                )
         connection.execute("UPDATE partial_exports SET sealed=TRUE WHERE id=%s", (export_id,))
         return export_id, True
 

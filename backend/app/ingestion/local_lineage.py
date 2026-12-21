@@ -14,6 +14,7 @@ from app.ingestion.capture_provenance import CaptureProvenance, EvidenceClaim, e
 from app.local_capture.contracts import CaptureMetadata, Contract, canonical_json, describe
 from app.local_capture.decoder import CaptureAdapter, CaptureEvidence
 from app.local_capture.readiness import MAX_PERSISTED_PRICE
+from app.ingestion.auctionator357 import Auctionator357Adapter
 
 
 class VerifiedEconomy(Contract):
@@ -58,7 +59,7 @@ class VerifiedLocalContext(Contract):
     @model_validator(mode="after")
     def complete(self):
         p = self.provenance
-        if p.format_version != "341" or p.dataset not in ("simulated", "stress_test", "launch"):
+        if p.format_version not in ("341", "357") or p.dataset not in ("simulated", "stress_test", "launch"):
             raise ValueError("verified local capture requires format 341 and an explicit lifecycle dataset")
         if set(self.market_identities) != set(p.market_rulesets):
             raise ValueError("verified identity must cover every native market exactly")
@@ -78,7 +79,7 @@ class LocalCaptureBinding(Contract):
 
 def _validate_decoded(decoded, metadata, context):
     p = context.provenance
-    if metadata.selected_source_version not in (None, "341"):
+    if metadata.selected_source_version not in (None, p.format_version):
         raise ValueError("archive format selection contradicts local context")
     if metadata.selected_serialized_codec != context.serialized_codec:
         raise ValueError("archive codec selection contradicts local context")
@@ -91,7 +92,7 @@ def _validate_decoded(decoded, metadata, context):
         raise ValueError("native markets disagree with verified context")
     if decoded.simulated_marker and p.dataset != "simulated":
         raise ValueError("simulation cannot be relabelled as authentic")
-    if any(f.value > MAX_PERSISTED_PRICE for f in decoded.native.facts if f.native_field in ("l", "h", "m")):
+    if p.format_version != "357" and any(f.value > MAX_PERSISTED_PRICE for f in decoded.native.facts if f.native_field in ("l", "h", "m")):
         raise ValueError("price_exceeds_persistence_int32: entire capture remains local evidence")
 
 
@@ -110,8 +111,9 @@ def prepare_local_capture(raw: bytes, metadata: CaptureMetadata, context: Verifi
     if metadata.source_bytes != len(raw):
         raise ValueError("archive byte count disagrees with original buffer")
     _validate_decoded(decoded, metadata, context)
-    result = AuctionatorAdapter().load_bytes(
-        raw, source_id=p.source_id, region=p.region, dataset=p.dataset, source_version="341",
+    adapter = Auctionator357Adapter() if p.format_version == "357" else AuctionatorAdapter()
+    result = adapter.load_bytes(
+        raw, source_id=p.source_id, region=p.region, dataset=p.dataset, source_version=p.format_version,
         serialized_codec=context.serialized_codec, market_mapping=mapping, provenance=p,
         raw_reference="local-capture:" + metadata.capture_id,
     )

@@ -62,8 +62,8 @@ def test_reimports_and_same_bucket_states_do_not_multiply_facts(scenario):
     rows = client.get(url(market,a.export_id,"facts")).json()["items"]
     assert len(rows) == 2 and sum(r["native_fact_count"] for r in rows) == 3
     assert {r["scan_day"] for r in rows} == {2485,None}
-    assert rows[0]["minimum_copper"] == 100 and rows[0]["minimum_origin"] == "h_fallback"
-    assert rows[1]["minimum_copper"] is None and rows[1]["native_m"] == 100
+    assert rows[0]["minimum_copper"] == "100" and rows[0]["minimum_origin"] == "h_fallback"
+    assert rows[1]["minimum_copper"] is None and rows[1]["native_m"] == "100"
     receipts = client.get(url(market,a.export_id,"receipts")).json()["items"]
     assert len(receipts) == 2 and receipts[0]["source_sha256"] == receipts[1]["source_sha256"]
 
@@ -113,10 +113,10 @@ def test_pagination_keeps_complete_bucket_l_and_h_together(scenario):
     first = client.get(url(market,result.export_id,"facts",limit=1)).json()
     assert first["has_more"] and len(first["items"]) == 1
     row = first["items"][0]
-    assert row["native_l"] == row["minimum_copper"] == 0 and row["native_h"] == 2147483647
+    assert row["native_l"] == row["minimum_copper"] == "0" and row["native_h"] == "2147483647"
     assert row["minimum_origin"] == "l" and row["native_fact_count"] == 3
     second = client.get(url(market,result.export_id,"facts",limit=1,offset=1)).json()
-    assert not second["has_more"] and second["items"][0]["native_m"] == 100
+    assert not second["has_more"] and second["items"][0]["native_m"] == "100"
     assert client.get(url(market,result.export_id,"facts",offset=2)).json()["items"] == []
     assert client.get(url(market,result.export_id,"receipts",offset=1)).json()["items"] == []
 

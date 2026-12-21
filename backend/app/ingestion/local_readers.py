@@ -197,3 +197,30 @@ class LocalEvidenceReader:
                 JOIN public.partial_export_imports l ON l.import_id=r.import_id AND l.export_id=r.export_id
                 WHERE r.export_id=%s ORDER BY r.import_id LIMIT %s OFFSET %s""",
                              (export_id, *page)).fetchall()
+
+
+    def web_item_facts(self, export_id, market_id, dataset, *, search="", limit=25, offset=0):
+        """Page complete item variants without reloading the entire sealed state."""
+        page = _page(limit, offset)
+        if len(search)>100 or any(ord(c)<32 for c in search):
+            raise ValueError("invalid item search")
+        condition = "export_id=%s AND market_id=%s AND (position(lower(%s) in lower(item_key))>0 OR position(%s in external_item_id)>0)"
+        params = (export_id,market_id,search,search)
+        with self._snapshot() as c:
+            self._web_market(c,market_id,dataset)
+            self._state(c,export_id)
+            self._membership(c,export_id,market_id)
+            total=c.execute("SELECT count(DISTINCT item_key) AS n FROM public.partial_export_facts WHERE "+condition,params).fetchone()["n"]
+            keys=c.execute('SELECT DISTINCT item_key COLLATE "C" AS item_key FROM public.partial_export_facts WHERE '+condition+' ORDER BY item_key LIMIT %s OFFSET %s',(*params,*page)).fetchall()
+            selected=[row["item_key"] for row in keys]
+            rows=c.execute("""SELECT item_key,external_item_id,key_kind,scan_day,
+                max(value) FILTER (WHERE native_field='l') AS native_l,
+                max(value) FILTER (WHERE native_field='h') AS native_h,
+                max(value) FILTER (WHERE native_field='a') AS native_a,
+                max(value) FILTER (WHERE native_field='m') AS native_m,count(*) AS native_fact_count
+                FROM public.partial_export_facts WHERE export_id=%s AND market_id=%s AND item_key=ANY(%s)
+                GROUP BY item_key,external_item_id,key_kind,scan_day
+                ORDER BY item_key COLLATE "C",scan_day NULLS LAST LIMIT 10001""",(export_id,market_id,selected)).fetchall()
+            if len(rows)>10000:
+                raise ValueError("item page too large; use paginated native facts")
+            return rows,total,len(selected)

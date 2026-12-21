@@ -106,26 +106,35 @@ def describe(decoded: DecodedAuctionator, *, source_bytes: int, captured_at: dat
     This deliberately differs from the existing contextual export state hash.
     """
     structure = decoded.native.manifest()
-    facts = sorted((fact.model_dump(mode="json") for fact in decoded.native.facts), key=lambda f: (
-        f["market_key"], f["item_key"], -1 if f["scan_day"] is None else f["scan_day"], f["native_field"]))
+    facts = sorted(decoded.native.facts, key=lambda f: (
+        f.market_key, f.item_key, -1 if f.scan_day is None else f.scan_day, f.native_field))
 
-    def payload(markets, selected_facts):
-        return {"contract": CANONICAL_VERSION, "database_version": 8,
-                "structure": {"version": 1, "markets": markets}, "facts": selected_facts}
+    def state_hash(markets, selected_facts):
+        # Identical canonical v1 JSON, streamed to avoid a second full copy of
+        # hundreds of thousands of fact dictionaries and their JSON buffer.
+        digest = sha256()
+        digest.update(b'{"contract":' + canonical_json(CANONICAL_VERSION)
+                      + b',"database_version":8,"facts":[')
+        for index, fact in enumerate(selected_facts):
+            if index:
+                digest.update(b",")
+            digest.update(canonical_json(fact.model_dump(mode="json")))
+        digest.update(b'],"structure":' + canonical_json({"version": 1, "markets": markets}) + b"}")
+        return digest.hexdigest()
 
     grouped_facts, observation_counts = defaultdict(list), defaultdict(int)
     for fact in facts:
-        grouped_facts[fact["market_key"]].append(fact)
+        grouped_facts[fact.market_key].append(fact)
     for observation in decoded.observations:
         observation_counts[observation.market_key] += 1
     markets = []
     for shape in structure["markets"]:
         key = shape["market_key"]
         selected = grouped_facts[key]
-        buckets = {f["scan_day"] for f in selected if f["scan_day"] is not None}
+        buckets = {f.scan_day for f in selected if f.scan_day is not None}
         markets.append(Market(
             market_key=key, ruleset=shape["ruleset"],
-            state_sha256=sha256(canonical_json(payload([shape], selected))).hexdigest(),
+            state_sha256=state_hash([shape], selected),
             realm_database_version=shape["realm_version"], item_count=len(shape["items"]),
             native_fact_count=len(selected), projected_statistic_count=observation_counts[key],
             bucket_count=len(buckets), first_bucket=min(buckets) if buckets else None,
@@ -133,7 +142,7 @@ def describe(decoded: DecodedAuctionator, *, source_bytes: int, captured_at: dat
         ))
     return CaptureMetadata(
         capture_id=decoded.source_hash, source_sha256=decoded.source_hash, source_bytes=source_bytes,
-        market_sha256=sha256(canonical_json(payload(structure["markets"], facts))).hexdigest(),
+        market_sha256=state_hash(structure["markets"], facts),
         captured_at=captured_at, origin=origin, selected_source_version=source_version,
         selected_serialized_codec=serialized_codec, input_format=decoded.native.input_format,
         simulated_marker=decoded.simulated_marker, markets=markets,

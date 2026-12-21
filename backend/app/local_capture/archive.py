@@ -4,6 +4,7 @@ Only cooperating processes may write this private directory. Windows reads deny
 write/delete sharing; other platforms additionally rely on double-read checks.
 No promise of protection against an administrator or a hostile directory owner.
 """
+from collections import OrderedDict
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from hashlib import sha256
@@ -11,6 +12,7 @@ import json
 import os
 from pathlib import Path
 import stat
+from threading import RLock
 from uuid import uuid4
 
 from app.ingestion.saved_variables import MAX_BYTES
@@ -21,6 +23,10 @@ from app.local_capture.contracts import (
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[3]
 REPARSE_POINT = 0x400
+# Cache only successful semantic validations. Every access still checks readonly,
+# stable original bytes, directory identity and exact metadata bytes.
+_VERIFIED_ENTRIES = OrderedDict()
+_VERIFICATION_CACHE_LOCK = RLock()
 
 
 class CaptureError(Exception):
@@ -216,9 +222,17 @@ def _verify_entry(entry):
                 result[key] = value
             return result
 
-        metadata = CaptureMetadata.model_validate(json.loads(
-            _read_stable(entry / "metadata.json", single_link=True), object_pairs_hook=unique))
+        metadata_raw = _read_stable(entry / "metadata.json", single_link=True)
+        metadata = CaptureMetadata.model_validate(json.loads(metadata_raw, object_pairs_hook=unique))
         raw = _read_stable(entry / "Auctionator.lua", single_link=True)
+        source_hash = sha256(raw).hexdigest()
+        if entry.name != source_hash or metadata.source_sha256 != source_hash:
+            raise CaptureError("archive_integrity")
+        verification_key = (source_hash, sha256(metadata_raw).hexdigest())
+        with _VERIFICATION_CACHE_LOCK:
+            if verification_key in _VERIFIED_ENTRIES:
+                _VERIFIED_ENTRIES.move_to_end(verification_key)
+                return metadata
         mapping = {m.market_key: m.ruleset for m in metadata.markets if m.market_key not in ("PvE", "PvP", "HC", "RP")}
         decoded = CaptureAdapter().decode_bytes(raw, serialized_codec=metadata.selected_serialized_codec,
                                                market_mapping=mapping)
@@ -227,6 +241,10 @@ def _verify_entry(entry):
                             serialized_codec=metadata.selected_serialized_codec)
         if entry.name != decoded.source_hash or expected != metadata:
             raise CaptureError("archive_integrity")
+        with _VERIFICATION_CACHE_LOCK:
+            _VERIFIED_ENTRIES[verification_key] = True
+            if len(_VERIFIED_ENTRIES) > 256:
+                _VERIFIED_ENTRIES.popitem(last=False)
         return metadata
     except (ValueError, OSError, RecursionError):
         raise CaptureError("archive_integrity") from None

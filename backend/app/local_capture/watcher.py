@@ -52,6 +52,8 @@ class WatchEvent:
     market_count: int | None = None
     item_count: int | None = None
     new_market_states: int | None = None
+    source_sha256: str | None = None
+    source_mtime_ns: int | None = None
 
 
 VALIDATION_CODES = {"invalid_content", "file_too_large", "metadata_too_large", "unsafe_file", "unsafe_path"}
@@ -66,7 +68,7 @@ class AuctionatorWatcher:
     """
     def __init__(self, source: Path, destination: Path | None = None, *,
                  settings: WatchSettings | None = None, origin_id=None, source_version=None,
-                 serialized_codec=None, market_mapping=None,
+                 serialized_codec=None, market_mapping=None, require_source_parent=True,
                  on_event: Callable[[WatchEvent], None] | None = None):
         try:
             self.settings = settings if settings is not None else WatchSettings()
@@ -74,7 +76,7 @@ class AuctionatorWatcher:
                 raise WatchError("invalid_settings")
             self.source = _checked_path(source)
             self.destination = _destination(destination if destination is not None else default_archive_directory())
-            if not self.source.parent.is_dir():
+            if require_source_parent and not self.source.parent.is_dir():
                 raise WatchError("source_parent_unavailable")
             if self.source.exists() and not stat.S_ISREG(self.source.lstat().st_mode):
                 raise WatchError("invalid_source")
@@ -182,7 +184,7 @@ class AuctionatorWatcher:
             self._capture_attempts = 0
             self._capture_after = 0.0
             self._reported_errors.clear()
-            self._emit("waiting")
+            self._emit("waiting", source_sha256=candidate[0], source_mtime_ns=candidate[1][3])
             return
         quiet_period = max(self.settings.debounce_seconds, self.settings.stable_seconds)
         if now - self._stable_since < quiet_period or now < self._capture_after:
