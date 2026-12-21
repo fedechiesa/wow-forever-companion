@@ -1,5 +1,18 @@
 # Manual de lanzamiento — WoW Forever Companion
 
+**Operación actual 01/12/2026:** [runbook de recopilación Windows](WINDOWS_CAPTURE_RUNBOOK.md).
+Incluye diagnóstico, rescate de Lua/.bak, autoarranque sujeto a autorización,
+comandos de estado/parada, backups y comprobación real con `/reload`. El ensayo
+sintético y los pasos SQL siguientes son antecedentes independientes; no autorizan
+importar datos auténticos ni crear una tarea sin aprobación.
+
+**Actualización operativa 07/11/2026:** seguir [Captura real](REAL_CAPTURE_OPERATION.md).
+Se localizaron y respaldaron los datos auténticos y se activó el recolector
+independiente. La importación SQL queda bloqueada por contexto, mezcla heredada
+de estrés y precios fuera de rango. El resto de este documento conserva el
+procedimiento y las restricciones del ensayo del 28/10; no describe el estado
+actual del recolector ni autoriza instalar autoarranque.
+
 Fecha de preparación: 28/10/2026. Objetivo comunicado: 04/11/2026.
 Base ensayada: `911633c3ed191b50881276001e60049e744f0123`.
 [Resultados del ensayo sintético](PHASE_6_PRELAUNCH_READINESS.md).

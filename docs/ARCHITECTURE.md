@@ -1,5 +1,17 @@
 # Arquitectura
 
+## Integración 357 — Fase 7
+
+[Contrato y validación](PHASE_7_REAL_MARKET_INTEGRATION.md). El adaptador 357 usa
+el parser local y modelos acotados de 64 bits, manteniendo 340/341 y acumulados
+independientes. CLI manual → contexto por SHA → TrialDatabase → exports v2
+sellados, hechos BIGINT y recibos append-only. Se exige esquema 007 y autorización
+por SHA para 357 no simulado. Sólo se ensayaron fixtures en un clúster nuevo.
+API 5c1-v2 devuelve precios como strings; React conserva BigInt y pagina items
+completos en estados grandes. No hay ingestión desde watcher, HTTP o tareas
+Windows; tampoco cambios en 3A/3B. Las secciones anteriores a esta revisión
+conservan sus contratos y resultados históricos.
+
 ## Verificación operativa de Fase 6
 
 El flujo publicado se ensayó con watcher/CLI reales, archivo sintético externo,
