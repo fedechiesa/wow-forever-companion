@@ -1,5 +1,7 @@
 # WoW Forever Companion
 
+> **Portfolio overview (English):** A market intelligence engineering project for World of Warcraft auction data. Focuses on ingestion contracts, historical persistence and explainable market statistics; real-world integration remains under validation.
+
 **Fase 7 — PARTIALLY READY (01/12/2026):** [integración 357 y ensayo realista](docs/PHASE_7_REAL_MARKET_INTEGRATION.md).
 Circuito probado con 600000 hechos sintéticos en PostgreSQL aislado, precios
 BIGINT/strings exactos y dashboard paginado. La primera importación auténtica
