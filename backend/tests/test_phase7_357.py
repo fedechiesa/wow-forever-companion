@@ -192,6 +192,7 @@ def test_context_draft_stays_private_incomplete_and_offline(tmp_path,monkeypatch
     raw=fixture357();source=tmp_path/'Auctionator.lua';source.write_bytes(raw)
     captured=capture_file(source,tmp_path/'archive',serialized_codec='cbor-definite')
     monkeypatch.setenv('LOCALAPPDATA',str(tmp_path/'private'))
+    monkeypatch.setattr(capture_context,'default_archive_directory',lambda:tmp_path/'private'/'local-capture')
     monkeypatch.setattr('psycopg.connect',MagicMock(side_effect=AssertionError('draft reached SQL')))
     assert capture_context.main(['draft','--archive',str(tmp_path/'archive'),'--capture-id',captured.metadata.capture_id,'--source-version','357'])==0
     result=json.loads(capsys.readouterr().out);draft=Path(result['context_file'])
