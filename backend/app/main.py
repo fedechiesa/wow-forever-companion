@@ -11,11 +11,13 @@ from app.api.evidence import router as evidence_router
 from app.api.catalog import router as catalog_router
 from app.api.capture import router as capture_router
 from app.api.advisor import router as advisor_router
+from app.api.trading import router as trading_router
 from app.core.config import settings
+from app.advisor.updater import lifespan
 
 
 def create_app() -> FastAPI:
-    app = FastAPI(title=settings.app_name)
+    app = FastAPI(title=settings.app_name,lifespan=lifespan)
 
     app.add_middleware(
         CORSMiddleware,
@@ -35,6 +37,7 @@ def create_app() -> FastAPI:
     app.include_router(catalog_router)
     app.include_router(capture_router)
     app.include_router(advisor_router)
+    app.include_router(trading_router)
     return app
 
 

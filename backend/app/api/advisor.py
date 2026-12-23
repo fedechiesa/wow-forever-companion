@@ -57,6 +57,6 @@ def sources():
              detail="Consulta y citas permitidas; recopilación masiva de precios prohibida. Sin adaptador automático."),
         dict(id="azerite", name="Azerite Exchange · API pública", status="needs_access", url="https://azerite.exchange/terms",
              detail="API /api/v1 con clave de cuenta y límites compartidos. Faltan credenciales y contrato documentado de Forever. Sin consultas a API interna."),
-        dict(id="blizzard", name="Blizzard · Forever", status="needs_documentation", url="https://develop.battle.net/documentation",
-             detail="No se verificó una referencia oficial de AH Forever. No se adivinan rutas ni equivalencias de mercado."),
+        dict(id="blizzard", name="Blizzard · Forever", status="available_selected_market", url="https://develop.battle.net/documentation",
+             detail="OAuth y lectura real verificados. US/PvP/Horde/113 seleccionado explícitamente por el usuario con contraste en el juego; alta confianza operativa, sin certificar capturas históricas."),
     ])

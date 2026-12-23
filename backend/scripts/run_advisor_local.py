@@ -67,11 +67,11 @@ def main():
                         "-o", f"-p {int(info['port'])} -h 127.0.0.1", "-w", "start"],
                        check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=HIDDEN)
     with psycopg.connect(dsn) as c:
-        if not c.execute("SELECT 1 FROM schema_migrations WHERE id='008_gold_advisor.sql'").fetchone():
-            raise ValueError("Falta migración 008; el lanzador no aplica migraciones automáticamente.")
+        if not c.execute("SELECT 1 FROM schema_migrations WHERE id='010_hybrid_source_bindings.sql'").fetchone():
+            raise ValueError("Aplicar migraciones hasta 010 en la base dedicada; el lanzador no aplica migraciones automáticamente.")
     env = os.environ.copy()
     env.update(DATABASE_URL=dsn, FRONTEND_ORIGINS=f"http://localhost:{UI_PORT},http://127.0.0.1:{UI_PORT}",
-               VITE_API_BASE_URL=f"http://127.0.0.1:{API_PORT}")
+               VITE_API_BASE_URL=f"http://127.0.0.1:{API_PORT}",BLIZZARD_PERIODIC_ENABLED="true")
     with (PRIVATE / "api.log").open("a", encoding="utf-8") as out:
         api = subprocess.Popen([sys.executable, "-m", "uvicorn", "app.main:app", "--app-dir", str(ROOT / "backend"),
                                 "--host", "127.0.0.1", "--port", str(API_PORT)], cwd=ROOT / "backend", env=env,

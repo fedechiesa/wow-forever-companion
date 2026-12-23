@@ -163,6 +163,8 @@ def build_plan(view: ProfileView, quotes: list[AdvisorQuote], sessions: list[Ses
 
     ordered = sorted(p.recipes, key=lambda r: (r.profession.casefold() not in ("tailoring", "enchanting"), r.name))
     for r in ordered:
+        if r.sale_mode == "service":
+            continue  # Services are evaluated by the depth/budget planner.
         level = professions.get(r.profession.casefold())
         if not r.confirmed_in_game or not r.known or level is None or level < r.skill_required:
             abstain("crafting", r.name, "Confirmar receta en Forever, receta conocida y nivel suficiente de profesión.")

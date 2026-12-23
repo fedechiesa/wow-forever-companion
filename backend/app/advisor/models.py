@@ -50,6 +50,27 @@ class Contract(BaseModel):
     model_config = ConfigDict(extra="forbid", validate_default=True)
 
 
+class MarketSelectionEvidence(Contract):
+    selected_at: Timestamp
+    basis: Literal["explicit_user_in_game_comparison"]
+    confidence: Literal["high_operational"]
+    compared_materials: Annotated[int, Field(strict=True, ge=1, le=100)]
+    maximum_difference_bps: Annotated[int, Field(strict=True, ge=0, le=10000)]
+    statement: Reference
+    limitations: list[str]
+
+
+class TradingPolicy(Contract):
+    minimum_profit_copper: Copper = "10000"
+    minimum_roi_bps: Annotated[int, Field(strict=True, ge=0, le=100000)] = 1000
+    exit_discount_bps: Annotated[int, Field(strict=True, ge=0, le=9000)] = 1000
+    max_batches_per_recipe: Annotated[int, Field(strict=True, ge=1, le=50)] = 5
+    max_plan_actions: Annotated[int, Field(strict=True, ge=1, le=50)] = 20
+    priority: Literal["net_profit", "roi", "capital"] = "net_profit"
+    disenchant_context: str = Field(default="unverified", max_length=120)
+    forever_build: str = Field(default="unverified", max_length=80)
+
+
 class AdvisorMarket(Contract):
     region: Literal["US", "EU", "KR", "TW"] = "US"
     ruleset: Literal["PvP", "Normal", "RP", "RP-PvP"] = "PvP"
@@ -57,16 +78,22 @@ class AdvisorMarket(Contract):
     economy_id: str = Field(default="", max_length=120, pattern=r"^[A-Za-z0-9:_-]*$")
     attested: bool = Field(default=False, strict=True)
     reference: str = Field(default="", max_length=500)
+    auction_house_id: Annotated[int, Field(strict=True, ge=1)] | None = None
+    api_ruleset_id: Annotated[int, Field(strict=True, ge=1)] | None = None
+    selection_evidence: MarketSelectionEvidence | None = None
 
     @model_validator(mode="after")
     def identity(self):
         if self.attested and (not self.economy_id or len(self.reference.strip()) < 3):
             raise ValueError("confirm market with an economy ID and in-game reference")
+        if self.auction_house_id is not None and (self.region != "US" or self.ruleset != "PvP" or self.house != "Horde"
+                or self.auction_house_id != 113 or self.api_ruleset_id != 1 or not self.attested or self.selection_evidence is None):
+            raise ValueError("official adapter requires explicitly selected US/PvP/Horde/113 and user evidence")
         return self
 
     @property
     def key(self):
-        return f"{self.region}|{self.ruleset}|{self.house}|{self.economy_id}"
+        return f"{self.region}|{self.ruleset}|{self.house}|{self.economy_id}" + (f"|blizzard:{self.auction_house_id}" if self.auction_house_id else "")
 
 
 class Profession(Contract):
@@ -98,9 +125,16 @@ class AdvisorRecipe(Contract):
     cooldown_hours: Annotated[int, Field(strict=True, ge=0, le=720)] = 0
     ready_at: Timestamp | None = None
     service_fee_copper: Copper = "0"
+    sale_mode: Literal["auction", "service"] = "auction"
+    customer_price_copper: Copper = "0"
+    customer_materials: bool = Field(default=False, strict=True)
+    confirmed_orders: Annotated[int, Field(strict=True, ge=0, le=1000)] = 0
+    vendor_output_copper: Copper | None = None
 
     @model_validator(mode="after")
     def unique_materials(self):
+        if self.sale_mode == "service" and self.output_quantity != 1:
+            raise ValueError("services are quoted per confirmed order, with output_quantity=1")
         if len({m.item_key for m in self.materials}) != len(self.materials):
             raise ValueError("duplicate recipe materials")
         if any(m.item_key == self.output_item for m in self.materials):
@@ -138,6 +172,7 @@ class AdvisorProfile(Contract):
     inventory: list[InventoryItem] = Field(default_factory=list, max_length=1000)
     recipes: list[AdvisorRecipe] = Field(default_factory=list, max_length=200)
     consumables: list[Consumable] = Field(default_factory=list, max_length=100)
+    trading_policy: TradingPolicy = Field(default_factory=TradingPolicy)
 
     @model_validator(mode="after")
     def unique_entries(self):

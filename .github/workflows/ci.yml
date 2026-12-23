@@ -22,6 +22,7 @@ jobs:
           --health-cmd pg_isready --health-interval 5s
           --health-timeout 5s --health-retries 10
     env:
+      BLIZZARD_PERIODIC_ENABLED: 'false'
       DATABASE_URL: postgresql://companion:ci-disposable@127.0.0.1:5432/companion_reference_test
       TEST_DATABASE_URL: postgresql://companion:ci-disposable@127.0.0.1:5432/companion_regression_test
       TRIAL_INTEGRATION_DATABASE_URL: postgresql://companion:ci-disposable@127.0.0.1:5432/companion_trial_test

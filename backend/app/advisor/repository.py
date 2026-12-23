@@ -37,6 +37,11 @@ class AdvisorRepository:
     def save(self, request: SaveProfile):
         body = request.profile.model_dump(mode="json")
         with self.connect() as c:
+            current=c.execute("SELECT body FROM advisor_profile WHERE singleton FOR UPDATE").fetchone()
+            ready=c.execute("SELECT to_regclass('advisor_operations') AS name").fetchone()['name']
+            if current and ready and c.execute("SELECT 1 FROM advisor_operations WHERE status IN ('reserved','executed') LIMIT 1").fetchone():
+                if any(current['body'].get(k,[])!=body.get(k,[]) for k in ('gold_copper','inventory')):
+                    raise Conflict("Liquidar o cancelar las operaciones abiertas antes de ajustar manualmente oro o inventario; el registro aplica el resultado al saldo.")
             if request.expected_revision == 0:
                 row = c.execute("""INSERT INTO advisor_profile(singleton,revision,body) VALUES(TRUE,1,%s)
                     ON CONFLICT DO NOTHING RETURNING revision,body,updated_at""", (Jsonb(body),)).fetchone()
