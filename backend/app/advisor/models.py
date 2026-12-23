@@ -3,6 +3,7 @@ from typing import Annotated, Literal
 from uuid import UUID
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints, field_validator, model_validator
+from app.ingestion.auctionator_keys import normalize_item_key
 
 
 def copper_range(value: str) -> str:
@@ -13,7 +14,14 @@ def copper_range(value: str) -> str:
 
 Copper = Annotated[str, StringConstraints(pattern=r"^(0|[1-9][0-9]{0,18})$"), AfterValidator(copper_range)]
 Money = Annotated[str, StringConstraints(pattern=r"^-?(0|[1-9][0-9]*)$")]
-ItemKey = Annotated[str, StringConstraints(pattern=r"^[1-9][0-9]{0,9}(:[A-Za-z0-9_-]{1,40}){0,4}$")]
+
+def canonical_item_key(value: str) -> str:
+    if normalize_item_key(value)[0] != value:
+        raise ValueError("use the complete canonical item key, including variant")
+    return value
+
+
+ItemKey = Annotated[str, StringConstraints(min_length=1, max_length=200), AfterValidator(canonical_item_key)]
 Label = Annotated[str, StringConstraints(min_length=1, max_length=120)]
 Reference = Annotated[str, StringConstraints(min_length=3, max_length=500)]
 Count = Annotated[int, Field(strict=True, ge=0, le=1_000_000)]

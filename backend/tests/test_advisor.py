@@ -180,3 +180,14 @@ def test_farming_does_not_mix_routes_or_patches():
     sessions[0].patch = "patch-a"
     sessions[0].route_name = "route-b"
     assert not any(r.module == "farming" for r in plan(p, sessions=sessions).recommendations)
+
+
+def test_native_item_variants_are_preserved_and_never_merged():
+    p = profile()
+    assert quote(p, key="g:123:15").item_key == "g:123:15"
+    assert quote(p, key="gr:123:random_suffix").item_key == "gr:123:random_suffix"
+    for bad in ("00123", "123:unknown-variant", "g:123:015", "2147483648"):
+        with pytest.raises(ValueError):
+            quote(p, key=bad)
+    qs = [quote(p, key="g:101:15"), quote(p, "100", "50000")]
+    assert not crafts(plan(p, qs))

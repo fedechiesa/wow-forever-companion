@@ -2559,7 +2559,8 @@
     "properties": {
       "item_key": {
         "type": "string",
-        "pattern": "^[1-9][0-9]{0,9}(:[A-Za-z0-9_-]{1,40}){0,4}$",
+        "maxLength": 200,
+        "minLength": 1,
         "title": "Item Key"
       },
       "quantity": {
@@ -2620,7 +2621,8 @@
       },
       "output_item": {
         "type": "string",
-        "pattern": "^[1-9][0-9]{0,9}(:[A-Za-z0-9_-]{1,40}){0,4}$",
+        "maxLength": 200,
+        "minLength": 1,
         "title": "Output Item"
       },
       "output_quantity": {
@@ -2682,7 +2684,8 @@
     "properties": {
       "item_key": {
         "type": "string",
-        "pattern": "^[1-9][0-9]{0,9}(:[A-Za-z0-9_-]{1,40}){0,4}$",
+        "maxLength": 200,
+        "minLength": 1,
         "title": "Item Key"
       },
       "quantity": {
@@ -2704,7 +2707,8 @@
     "properties": {
       "item_key": {
         "type": "string",
-        "pattern": "^[1-9][0-9]{0,9}(:[A-Za-z0-9_-]{1,40}){0,4}$",
+        "maxLength": 200,
+        "minLength": 1,
         "title": "Item Key"
       },
       "name": {
@@ -3124,7 +3128,8 @@
       },
       "item_key": {
         "type": "string",
-        "pattern": "^[1-9][0-9]{0,9}(:[A-Za-z0-9_-]{1,40}){0,4}$",
+        "maxLength": 200,
+        "minLength": 1,
         "title": "Item Key"
       },
       "name": {
@@ -3420,7 +3425,8 @@
       },
       "item_key": {
         "type": "string",
-        "pattern": "^[1-9][0-9]{0,9}(:[A-Za-z0-9_-]{1,40}){0,4}$",
+        "maxLength": 200,
+        "minLength": 1,
         "title": "Item Key"
       },
       "name": {

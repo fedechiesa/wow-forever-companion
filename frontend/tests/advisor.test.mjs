@@ -44,7 +44,7 @@ test("gold input converts without floating point, including int64 maximum",()=>{
   for(const v of ["1e3","0.00001","-1","Infinity","922337203685477.5808"])assert.throws(()=>goldToCopper(v));
 });
 test("material input preserves variants and rejects fractional quantities",()=>{
-  assert.deepEqual(materials("123:variant 4\n456 1"),[{item_key:"123:variant",quantity:4},{item_key:"456",quantity:1}]);assert.throws(()=>materials("123 0.5"));
+  assert.deepEqual(materials("g:123:15 4\n456 1"),[{item_key:"g:123:15",quantity:4},{item_key:"456",quantity:1}]);assert.throws(()=>materials("123 0.5"));
 });
 test("default screen opens Gold Advisor with truthful abstention and eight sections",async()=>{
   await mount();assert.match(document.body.textContent,/Tu plan económico de hoy/);assert.match(document.body.textContent,/Identidad pendiente/);
