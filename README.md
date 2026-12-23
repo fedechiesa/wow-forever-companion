@@ -1,5 +1,16 @@
 # WoW Forever Companion
 
+**Gold Advisor MVP — 23/12/2026:** perfil persistente, observaciones propias de
+mercado, recetas/cooldowns, farming, consumibles y recomendaciones determinísticas
+con cálculo y evidencia. [Uso y fuentes](docs/GOLD_ADVISOR.md).
+La actualización automática externa y la importación auténtica protegida siguen
+pendientes; no se incluyen precios simulados en el Advisor.
+
+Instancia local preparada en esta computadora: `scripts\Advisor.ps1 Start`,
+después <http://127.0.0.1:5174>. Configurar **Mi personaje** y cargar observaciones
+propias para obtener alternativas. [Validación](docs/GOLD_ADVISOR_VALIDATION.md).
+Los estados de Fases 1–7 descritos debajo se conservan como antecedentes.
+
 > **Portfolio overview (English):** A market intelligence engineering project for World of Warcraft auction data. Focuses on ingestion contracts, historical persistence and explainable market statistics; real-world integration remains under validation.
 
 **Fase 7 — PARTIALLY READY (01/12/2026):** [integración 357 y ensayo realista](docs/PHASE_7_REAL_MARKET_INTEGRATION.md).

@@ -1,5 +1,15 @@
 # Roadmap
 
+## Etapa actual — Gold Advisor, 23/12/2026
+
+[MVP personal de extremo a extremo](GOLD_ADVISOR.md): perfil persistente,
+observaciones propias, crafting, flips conservadores, farming registrado,
+consumibles y plan explicable. UI, API, migración 008 y pruebas implementadas.
+La restricción histórica de no construir perfiles/profesiones se reemplaza por
+el alcance de esta etapa. Desencantamiento se abstiene sin probabilidades
+verificadas; feeds automáticos esperan acceso y contrato autorizado de Forever.
+El contexto y autorización por captura de Fase 7 siguen vigentes.
+
 ## Estado actual — Fase 7, 01/12/2026
 
 **PARTIALLY READY.** [Informe de integración real](PHASE_7_REAL_MARKET_INTEGRATION.md):

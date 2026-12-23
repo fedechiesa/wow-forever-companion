@@ -1,5 +1,12 @@
 # Arquitectura
 
+Actualización 23/12/2026: [Gold Advisor](GOLD_ADVISOR.md) añade un módulo personal
+determinístico sobre el mismo stack. Migración 008: perfil con revisión,
+observaciones manuales propias y sesiones; `/advisor/*` y secciones React.
+Los precios propios no se mezclan con simulación ni promueven extremos de
+Auctionator a precios actuales. Los circuitos de evidencia y sus guardas siguen
+independientes. El documento enlazado detalla transacciones, contratos y límites.
+
 ## Integración 357 — Fase 7
 
 [Contrato y validación](PHASE_7_REAL_MARKET_INTEGRATION.md). El adaptador 357 usa
