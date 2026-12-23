@@ -16,6 +16,10 @@ from app.ingestion.partial_contracts import PartialObservation
 from app.ingestion.saved_variables import CBORReader, FormatError, MAX_DEPTH
 
 MAX_LOCAL_FACTS = 1_000_000
+# h-without-l produces a separate fallback observation in addition to its fact.
+# A valid archive can therefore exceed one million projected observations while
+# retaining fewer than one million immutable native facts.
+MAX_LOCAL_OBSERVATIONS = 2_000_000
 MAX_LOCAL_PARSE_NODES = 4_000_000
 
 MAX_CAPTURE_PRICE = 2**63 - 1
@@ -51,7 +55,7 @@ class CaptureFact(NativeFact):
 
 
 class CaptureEvidence(NativeExportEvidence):
-    projection_limit: ClassVar[int] = MAX_LOCAL_FACTS
+    projection_limit: ClassVar[int] = MAX_LOCAL_OBSERVATIONS
     facts: list[CaptureFact] = Field(min_length=1, max_length=MAX_LOCAL_FACTS)
 
 
@@ -62,7 +66,7 @@ class CaptureAdapter(AuctionatorAdapter):
     evidence_type = CaptureEvidence
 
     # Local evidence only. Ingestion keeps its original 200k / 1M limits.
-    max_observations = MAX_LOCAL_FACTS
+    max_observations = MAX_LOCAL_OBSERVATIONS
     parse_budget_nodes = MAX_LOCAL_PARSE_NODES
 
     def decode_bytes(self, raw, **options):

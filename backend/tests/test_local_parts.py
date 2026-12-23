@@ -83,4 +83,21 @@ def test_shared_budget_still_bounds_all_chunks():
 def test_ingestion_limits_remain_independent():
     assert AuctionatorAdapter.max_observations is None
     assert AuctionatorAdapter.parse_budget_nodes is None
-    assert CaptureAdapter.max_observations==1000000
+    assert CaptureAdapter.max_observations==2000000
+    from app.local_capture.decoder import MAX_LOCAL_FACTS, MAX_LOCAL_PARSE_NODES, CaptureEvidence
+    from app.ingestion.auctionator357 import Auctionator357Batch
+    assert MAX_LOCAL_FACTS == 1000000
+    assert MAX_LOCAL_PARSE_NODES == 4000000
+    assert CaptureEvidence.projection_limit == 2000000
+    assert Auctionator357Batch.model_fields['observations'].metadata[0].min_length == 1
+    assert any(getattr(m, 'max_length', None) == 1000000 for m in Auctionator357Batch.model_fields['observations'].metadata)
+
+
+def test_highest_without_minimum_has_two_projections_and_one_fact():
+    raw = parts({b'version':2, b'suffixes':True, b'123':item(h={b'2500':100},l={},a={},m=99)}, market='PvP')
+    adapter = CaptureAdapter()
+    decoded = adapter.decode_bytes(raw, serialized_codec='cbor-definite')
+    assert len(decoded.observations) == 3 and len(decoded.native.facts) == 2
+    adapter.max_observations = 2
+    with pytest.raises(FormatError, match='observation construction limit'):
+        adapter.decode_bytes(raw, serialized_codec='cbor-definite')
