@@ -46,6 +46,8 @@ collect("SeriesDiscoveryResponse")
 for response in ("EvidenceMarketsPage", "EvidenceStatesPage", "EvidenceFactsPage", "EvidenceItemsPage", "EvidenceReceiptsPage"):
     collect(response)
 collect("CatalogPage")
+for response in ("ProfileView", "AdvisorPlan", "AdvisorSources", "AdvisorQuote", "SessionView", "SaveProfile", "ManualObservation", "FarmSession"):
+    collect(response)
 lines = ["// Generated from FastAPI OpenAPI. Run scripts/generate-api-contracts.py; do not edit."]
 for name, schema in sorted(selected.items()):
     lines.append(f"export interface {name} {{")

@@ -2273,5 +2273,1299 @@
       "expires_at"
     ],
     "title": "CatalogItem"
+  },
+  "ProfileView": {
+    "properties": {
+      "revision": {
+        "type": "integer",
+        "title": "Revision"
+      },
+      "updated_at": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Updated At"
+      },
+      "profile": {
+        "$ref": "#/components/schemas/AdvisorProfile"
+      }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "revision",
+      "updated_at",
+      "profile"
+    ],
+    "title": "ProfileView"
+  },
+  "AdvisorProfile": {
+    "properties": {
+      "character_name": {
+        "type": "string",
+        "maxLength": 120,
+        "minLength": 1,
+        "title": "Character Name",
+        "default": "Mi mago"
+      },
+      "character_class": {
+        "type": "string",
+        "maxLength": 120,
+        "minLength": 1,
+        "title": "Character Class",
+        "default": "Mage"
+      },
+      "race": {
+        "type": "string",
+        "maxLength": 120,
+        "minLength": 1,
+        "title": "Race",
+        "default": "Orc"
+      },
+      "level": {
+        "type": "integer",
+        "maximum": 60.0,
+        "minimum": 1.0,
+        "title": "Level",
+        "default": 60
+      },
+      "faction": {
+        "type": "string",
+        "enum": [
+          "Horde",
+          "Alliance"
+        ],
+        "title": "Faction",
+        "default": "Horde"
+      },
+      "primary_spec": {
+        "type": "string",
+        "maxLength": 120,
+        "minLength": 1,
+        "title": "Primary Spec",
+        "default": "Arcane/Fire"
+      },
+      "farming_spec": {
+        "type": "string",
+        "maxLength": 120,
+        "minLength": 1,
+        "title": "Farming Spec",
+        "default": "Frost"
+      },
+      "mount_percent": {
+        "type": "integer",
+        "maximum": 100.0,
+        "minimum": 0.0,
+        "title": "Mount Percent",
+        "default": 60
+      },
+      "market": {
+        "$ref": "#/components/schemas/AdvisorMarket"
+      },
+      "gold_copper": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]{0,18})$",
+        "title": "Gold Copper",
+        "default": "4000000"
+      },
+      "reserve_copper": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]{0,18})$",
+        "title": "Reserve Copper",
+        "default": "1000000"
+      },
+      "operation_cap_copper": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]{0,18})$",
+        "title": "Operation Cap Copper",
+        "default": "500000"
+      },
+      "auction_cut_bps": {
+        "type": "integer",
+        "maximum": 3000.0,
+        "minimum": 0.0,
+        "title": "Auction Cut Bps",
+        "default": 500
+      },
+      "deposit_budget_copper": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]{0,18})$",
+        "title": "Deposit Budget Copper",
+        "default": "0"
+      },
+      "raids_per_week": {
+        "type": "integer",
+        "maximum": 14.0,
+        "minimum": 0.0,
+        "title": "Raids Per Week",
+        "default": 2
+      },
+      "farming_minutes": {
+        "type": "integer",
+        "maximum": 1440.0,
+        "minimum": 0.0,
+        "title": "Farming Minutes",
+        "default": 60
+      },
+      "goal": {
+        "type": "string",
+        "maxLength": 120,
+        "minLength": 1,
+        "title": "Goal",
+        "default": "Consumibles y montura épica"
+      },
+      "goal_copper": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Goal Copper"
+      },
+      "professions": {
+        "items": {
+          "$ref": "#/components/schemas/Profession"
+        },
+        "type": "array",
+        "maxItems": 10,
+        "title": "Professions"
+      },
+      "inventory": {
+        "items": {
+          "$ref": "#/components/schemas/InventoryItem"
+        },
+        "type": "array",
+        "maxItems": 1000,
+        "title": "Inventory"
+      },
+      "recipes": {
+        "items": {
+          "$ref": "#/components/schemas/AdvisorRecipe"
+        },
+        "type": "array",
+        "maxItems": 200,
+        "title": "Recipes"
+      },
+      "consumables": {
+        "items": {
+          "$ref": "#/components/schemas/Consumable"
+        },
+        "type": "array",
+        "maxItems": 100,
+        "title": "Consumables"
+      }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "AdvisorProfile"
+  },
+  "AdvisorMarket": {
+    "properties": {
+      "region": {
+        "type": "string",
+        "enum": [
+          "US",
+          "EU",
+          "KR",
+          "TW"
+        ],
+        "title": "Region",
+        "default": "US"
+      },
+      "ruleset": {
+        "type": "string",
+        "enum": [
+          "PvP",
+          "Normal",
+          "RP",
+          "RP-PvP"
+        ],
+        "title": "Ruleset",
+        "default": "PvP"
+      },
+      "house": {
+        "type": "string",
+        "enum": [
+          "Horde",
+          "Alliance",
+          "Neutral"
+        ],
+        "title": "House",
+        "default": "Horde"
+      },
+      "economy_id": {
+        "type": "string",
+        "maxLength": 120,
+        "pattern": "^[A-Za-z0-9:_-]*$",
+        "title": "Economy Id",
+        "default": ""
+      },
+      "attested": {
+        "type": "boolean",
+        "title": "Attested",
+        "default": false
+      },
+      "reference": {
+        "type": "string",
+        "maxLength": 500,
+        "title": "Reference",
+        "default": ""
+      }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "AdvisorMarket"
+  },
+  "Profession": {
+    "properties": {
+      "name": {
+        "type": "string",
+        "maxLength": 120,
+        "minLength": 1,
+        "title": "Name"
+      },
+      "level": {
+        "anyOf": [
+          {
+            "type": "integer",
+            "maximum": 600.0,
+            "minimum": 1.0
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Level"
+      }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "name"
+    ],
+    "title": "Profession"
+  },
+  "InventoryItem": {
+    "properties": {
+      "item_key": {
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,9}(:[A-Za-z0-9_-]{1,40}){0,4}$",
+        "title": "Item Key"
+      },
+      "quantity": {
+        "type": "integer",
+        "maximum": 1000000.0,
+        "minimum": 0.0,
+        "title": "Quantity"
+      }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "item_key",
+      "quantity"
+    ],
+    "title": "InventoryItem"
+  },
+  "AdvisorRecipe": {
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[a-z0-9_-]{1,60}$",
+        "title": "Id"
+      },
+      "name": {
+        "type": "string",
+        "maxLength": 120,
+        "minLength": 1,
+        "title": "Name"
+      },
+      "profession": {
+        "type": "string",
+        "maxLength": 120,
+        "minLength": 1,
+        "title": "Profession"
+      },
+      "skill_required": {
+        "type": "integer",
+        "maximum": 600.0,
+        "minimum": 1.0,
+        "title": "Skill Required"
+      },
+      "known": {
+        "type": "boolean",
+        "title": "Known",
+        "default": false
+      },
+      "confirmed_in_game": {
+        "type": "boolean",
+        "title": "Confirmed In Game",
+        "default": false
+      },
+      "reference": {
+        "type": "string",
+        "maxLength": 500,
+        "minLength": 3,
+        "title": "Reference"
+      },
+      "output_item": {
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,9}(:[A-Za-z0-9_-]{1,40}){0,4}$",
+        "title": "Output Item"
+      },
+      "output_quantity": {
+        "type": "integer",
+        "maximum": 1000000.0,
+        "minimum": 1.0,
+        "title": "Output Quantity",
+        "default": 1
+      },
+      "materials": {
+        "items": {
+          "$ref": "#/components/schemas/Material"
+        },
+        "type": "array",
+        "maxItems": 30,
+        "minItems": 1,
+        "title": "Materials"
+      },
+      "cooldown_hours": {
+        "type": "integer",
+        "maximum": 720.0,
+        "minimum": 0.0,
+        "title": "Cooldown Hours",
+        "default": 0
+      },
+      "ready_at": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Ready At"
+      },
+      "service_fee_copper": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]{0,18})$",
+        "title": "Service Fee Copper",
+        "default": "0"
+      }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "id",
+      "name",
+      "profession",
+      "skill_required",
+      "reference",
+      "output_item",
+      "materials"
+    ],
+    "title": "AdvisorRecipe"
+  },
+  "Material": {
+    "properties": {
+      "item_key": {
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,9}(:[A-Za-z0-9_-]{1,40}){0,4}$",
+        "title": "Item Key"
+      },
+      "quantity": {
+        "type": "integer",
+        "maximum": 1000000.0,
+        "minimum": 1.0,
+        "title": "Quantity"
+      }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "item_key",
+      "quantity"
+    ],
+    "title": "Material"
+  },
+  "Consumable": {
+    "properties": {
+      "item_key": {
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,9}(:[A-Za-z0-9_-]{1,40}){0,4}$",
+        "title": "Item Key"
+      },
+      "name": {
+        "type": "string",
+        "maxLength": 120,
+        "minLength": 1,
+        "title": "Name"
+      },
+      "per_raid": {
+        "type": "integer",
+        "maximum": 1000000.0,
+        "minimum": 1.0,
+        "title": "Per Raid"
+      },
+      "recipe_id": {
+        "anyOf": [
+          {
+            "type": "string",
+            "maxLength": 60
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Recipe Id"
+      }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "item_key",
+      "name",
+      "per_raid"
+    ],
+    "title": "Consumable"
+  },
+  "AdvisorPlan": {
+    "properties": {
+      "engine_version": {
+        "type": "string",
+        "const": "gold-advisor-v1",
+        "title": "Engine Version",
+        "default": "gold-advisor-v1"
+      },
+      "generated_at": {
+        "type": "string",
+        "format": "date-time",
+        "title": "Generated At"
+      },
+      "profile_revision": {
+        "type": "integer",
+        "title": "Profile Revision"
+      },
+      "market_key": {
+        "type": "string",
+        "title": "Market Key"
+      },
+      "market_attested": {
+        "type": "boolean",
+        "title": "Market Attested"
+      },
+      "spendable_copper": {
+        "type": "string",
+        "pattern": "^-?(0|[1-9][0-9]*)$",
+        "title": "Spendable Copper"
+      },
+      "recommended_reserve_copper": {
+        "type": "string",
+        "pattern": "^-?(0|[1-9][0-9]*)$",
+        "title": "Recommended Reserve Copper"
+      },
+      "raid_cost_copper": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)$"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Raid Cost Copper"
+      },
+      "weekly_cost_copper": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)$"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Weekly Cost Copper"
+      },
+      "goal_remaining_copper": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)$"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Goal Remaining Copper"
+      },
+      "recommendations": {
+        "items": {
+          "$ref": "#/components/schemas/Recommendation"
+        },
+        "type": "array",
+        "title": "Recommendations"
+      },
+      "abstentions": {
+        "items": {
+          "$ref": "#/components/schemas/Abstention"
+        },
+        "type": "array",
+        "title": "Abstentions"
+      },
+      "consumables": {
+        "items": {
+          "$ref": "#/components/schemas/ConsumableCost"
+        },
+        "type": "array",
+        "title": "Consumables"
+      },
+      "quotes": {
+        "items": {
+          "$ref": "#/components/schemas/AdvisorQuote"
+        },
+        "type": "array",
+        "title": "Quotes"
+      },
+      "sessions": {
+        "items": {
+          "$ref": "#/components/schemas/SessionView"
+        },
+        "type": "array",
+        "title": "Sessions"
+      },
+      "farms": {
+        "items": {
+          "$ref": "#/components/schemas/FarmDefinition"
+        },
+        "type": "array",
+        "title": "Farms"
+      },
+      "limitations": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array",
+        "title": "Limitations"
+      }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "generated_at",
+      "profile_revision",
+      "market_key",
+      "market_attested",
+      "spendable_copper",
+      "recommended_reserve_copper",
+      "raid_cost_copper",
+      "weekly_cost_copper",
+      "goal_remaining_copper",
+      "recommendations",
+      "abstentions",
+      "consumables",
+      "quotes",
+      "sessions",
+      "farms",
+      "limitations"
+    ],
+    "title": "AdvisorPlan"
+  },
+  "Recommendation": {
+    "properties": {
+      "id": {
+        "type": "string",
+        "title": "Id"
+      },
+      "module": {
+        "type": "string",
+        "enum": [
+          "crafting",
+          "flipping",
+          "farming",
+          "consumables",
+          "selling"
+        ],
+        "title": "Module"
+      },
+      "title": {
+        "type": "string",
+        "title": "Title"
+      },
+      "action": {
+        "type": "string",
+        "title": "Action"
+      },
+      "confidence": {
+        "type": "string",
+        "enum": [
+          "low",
+          "medium"
+        ],
+        "title": "Confidence"
+      },
+      "risk": {
+        "type": "string",
+        "title": "Risk"
+      },
+      "capital_copper": {
+        "type": "string",
+        "pattern": "^-?(0|[1-9][0-9]*)$",
+        "title": "Capital Copper"
+      },
+      "net_copper": {
+        "type": "string",
+        "pattern": "^-?(0|[1-9][0-9]*)$",
+        "title": "Net Copper"
+      },
+      "roi_bps": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)$"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Roi Bps"
+      },
+      "calculation": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array",
+        "title": "Calculation"
+      },
+      "evidence": {
+        "items": {
+          "$ref": "#/components/schemas/Evidence"
+        },
+        "type": "array",
+        "title": "Evidence"
+      },
+      "session_ids": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array",
+        "title": "Session Ids"
+      },
+      "conditional": {
+        "type": "boolean",
+        "title": "Conditional",
+        "default": true
+      }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "id",
+      "module",
+      "title",
+      "action",
+      "confidence",
+      "risk",
+      "capital_copper",
+      "net_copper",
+      "roi_bps",
+      "calculation",
+      "evidence"
+    ],
+    "title": "Recommendation"
+  },
+  "Evidence": {
+    "properties": {
+      "id": {
+        "type": "string",
+        "title": "Id"
+      },
+      "item_key": {
+        "type": "string",
+        "title": "Item Key"
+      },
+      "price_copper": {
+        "type": "string",
+        "pattern": "^-?(0|[1-9][0-9]*)$",
+        "title": "Price Copper"
+      },
+      "quantity": {
+        "type": "integer",
+        "title": "Quantity"
+      },
+      "observed_at": {
+        "type": "string",
+        "format": "date-time",
+        "title": "Observed At"
+      },
+      "reference": {
+        "type": "string",
+        "title": "Reference"
+      },
+      "source": {
+        "type": "string",
+        "title": "Source"
+      }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "id",
+      "item_key",
+      "price_copper",
+      "quantity",
+      "observed_at",
+      "reference",
+      "source"
+    ],
+    "title": "Evidence"
+  },
+  "Abstention": {
+    "properties": {
+      "module": {
+        "type": "string",
+        "title": "Module"
+      },
+      "subject": {
+        "type": "string",
+        "title": "Subject"
+      },
+      "reason": {
+        "type": "string",
+        "title": "Reason"
+      }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "module",
+      "subject",
+      "reason"
+    ],
+    "title": "Abstention"
+  },
+  "ConsumableCost": {
+    "properties": {
+      "item_key": {
+        "type": "string",
+        "title": "Item Key"
+      },
+      "name": {
+        "type": "string",
+        "title": "Name"
+      },
+      "quantity": {
+        "type": "integer",
+        "title": "Quantity"
+      },
+      "buy_copper": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)$"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Buy Copper"
+      },
+      "craft_copper": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)$"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Craft Copper"
+      },
+      "chosen": {
+        "type": "string",
+        "title": "Chosen"
+      }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "item_key",
+      "name",
+      "quantity",
+      "buy_copper",
+      "craft_copper",
+      "chosen"
+    ],
+    "title": "ConsumableCost"
+  },
+  "AdvisorQuote": {
+    "properties": {
+      "id": {
+        "type": "string",
+        "title": "Id"
+      },
+      "market_key": {
+        "type": "string",
+        "title": "Market Key"
+      },
+      "item_key": {
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,9}(:[A-Za-z0-9_-]{1,40}){0,4}$",
+        "title": "Item Key"
+      },
+      "name": {
+        "type": "string",
+        "title": "Name"
+      },
+      "unit_price_copper": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]{0,18})$",
+        "title": "Unit Price Copper"
+      },
+      "quantity": {
+        "type": "integer",
+        "maximum": 1000000.0,
+        "minimum": 1.0,
+        "title": "Quantity"
+      },
+      "kind": {
+        "type": "string",
+        "enum": [
+          "listing",
+          "own_sale",
+          "vendor"
+        ],
+        "title": "Kind"
+      },
+      "observed_at": {
+        "type": "string",
+        "format": "date-time",
+        "title": "Observed At"
+      },
+      "received_at": {
+        "type": "string",
+        "format": "date-time",
+        "title": "Received At"
+      },
+      "reference": {
+        "type": "string",
+        "title": "Reference"
+      },
+      "source": {
+        "type": "string",
+        "const": "manual_in_game",
+        "title": "Source",
+        "default": "manual_in_game"
+      }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "id",
+      "market_key",
+      "item_key",
+      "name",
+      "unit_price_copper",
+      "quantity",
+      "kind",
+      "observed_at",
+      "received_at",
+      "reference"
+    ],
+    "title": "AdvisorQuote"
+  },
+  "SessionView": {
+    "properties": {
+      "id": {
+        "type": "string",
+        "title": "Id"
+      },
+      "farm_id": {
+        "type": "string",
+        "title": "Farm Id"
+      },
+      "route_name": {
+        "type": "string",
+        "title": "Route Name"
+      },
+      "patch": {
+        "type": "string",
+        "title": "Patch"
+      },
+      "ended_at": {
+        "type": "string",
+        "format": "date-time",
+        "title": "Ended At"
+      },
+      "minutes": {
+        "type": "integer",
+        "title": "Minutes"
+      },
+      "immediate_copper": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]{0,18})$",
+        "title": "Immediate Copper"
+      },
+      "vendor_copper": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]{0,18})$",
+        "title": "Vendor Copper"
+      },
+      "expenses_copper": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]{0,18})$",
+        "title": "Expenses Copper"
+      },
+      "loot": {
+        "items": {
+          "$ref": "#/components/schemas/Material"
+        },
+        "type": "array",
+        "title": "Loot"
+      },
+      "notes": {
+        "type": "string",
+        "title": "Notes"
+      },
+      "character_context": {
+        "type": "string",
+        "title": "Character Context"
+      }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "id",
+      "farm_id",
+      "route_name",
+      "patch",
+      "ended_at",
+      "minutes",
+      "immediate_copper",
+      "vendor_copper",
+      "expenses_copper",
+      "loot",
+      "notes",
+      "character_context"
+    ],
+    "title": "SessionView"
+  },
+  "FarmDefinition": {
+    "properties": {
+      "id": {
+        "type": "string",
+        "title": "Id"
+      },
+      "name": {
+        "type": "string",
+        "title": "Name"
+      },
+      "min_level": {
+        "type": "integer",
+        "title": "Min Level"
+      },
+      "character_class": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Character Class"
+      },
+      "spec": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Spec"
+      },
+      "min_mount": {
+        "type": "integer",
+        "title": "Min Mount"
+      },
+      "difficulty": {
+        "type": "string",
+        "title": "Difficulty"
+      },
+      "expected_loot": {
+        "type": "string",
+        "title": "Expected Loot"
+      },
+      "patch_status": {
+        "type": "string",
+        "title": "Patch Status"
+      },
+      "minutes": {
+        "type": "integer",
+        "title": "Minutes"
+      }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "id",
+      "name",
+      "min_level",
+      "character_class",
+      "spec",
+      "min_mount",
+      "difficulty",
+      "expected_loot",
+      "patch_status",
+      "minutes"
+    ],
+    "title": "FarmDefinition"
+  },
+  "AdvisorSources": {
+    "properties": {
+      "sources": {
+        "items": {
+          "$ref": "#/components/schemas/AdvisorSource"
+        },
+        "type": "array",
+        "title": "Sources"
+      }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "sources"
+    ],
+    "title": "AdvisorSources"
+  },
+  "AdvisorSource": {
+    "properties": {
+      "id": {
+        "type": "string",
+        "title": "Id"
+      },
+      "name": {
+        "type": "string",
+        "title": "Name"
+      },
+      "status": {
+        "type": "string",
+        "title": "Status"
+      },
+      "url": {
+        "type": "string",
+        "title": "Url"
+      },
+      "detail": {
+        "type": "string",
+        "title": "Detail"
+      }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "id",
+      "name",
+      "status",
+      "url",
+      "detail"
+    ],
+    "title": "AdvisorSource"
+  },
+  "SaveProfile": {
+    "properties": {
+      "expected_revision": {
+        "type": "integer",
+        "minimum": 0.0,
+        "title": "Expected Revision"
+      },
+      "profile": {
+        "$ref": "#/components/schemas/AdvisorProfile"
+      }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "expected_revision",
+      "profile"
+    ],
+    "title": "SaveProfile"
+  },
+  "ManualObservation": {
+    "properties": {
+      "id": {
+        "type": "string",
+        "title": "Id"
+      },
+      "expected_revision": {
+        "type": "integer",
+        "minimum": 1.0,
+        "title": "Expected Revision"
+      },
+      "item_key": {
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,9}(:[A-Za-z0-9_-]{1,40}){0,4}$",
+        "title": "Item Key"
+      },
+      "name": {
+        "type": "string",
+        "maxLength": 120,
+        "minLength": 1,
+        "title": "Name"
+      },
+      "unit_price_copper": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]{0,18})$",
+        "title": "Unit Price Copper"
+      },
+      "quantity": {
+        "type": "integer",
+        "maximum": 1000000.0,
+        "minimum": 1.0,
+        "title": "Quantity"
+      },
+      "kind": {
+        "type": "string",
+        "enum": [
+          "listing",
+          "own_sale",
+          "vendor"
+        ],
+        "title": "Kind",
+        "default": "listing"
+      },
+      "observed_at": {
+        "type": "string",
+        "format": "date-time",
+        "title": "Observed At"
+      },
+      "reference": {
+        "type": "string",
+        "maxLength": 500,
+        "minLength": 3,
+        "title": "Reference"
+      },
+      "own_observation": {
+        "type": "boolean",
+        "const": true,
+        "title": "Own Observation"
+      }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "id",
+      "expected_revision",
+      "item_key",
+      "name",
+      "unit_price_copper",
+      "quantity",
+      "observed_at",
+      "reference",
+      "own_observation"
+    ],
+    "title": "ManualObservation"
+  },
+  "FarmSession": {
+    "properties": {
+      "id": {
+        "type": "string",
+        "title": "Id"
+      },
+      "expected_revision": {
+        "type": "integer",
+        "minimum": 1.0,
+        "title": "Expected Revision"
+      },
+      "farm_id": {
+        "type": "string",
+        "pattern": "^[a-z0-9_-]{1,60}$",
+        "title": "Farm Id"
+      },
+      "route_name": {
+        "type": "string",
+        "maxLength": 120,
+        "minLength": 1,
+        "title": "Route Name"
+      },
+      "patch": {
+        "type": "string",
+        "maxLength": 120,
+        "minLength": 1,
+        "title": "Patch"
+      },
+      "ended_at": {
+        "type": "string",
+        "format": "date-time",
+        "title": "Ended At"
+      },
+      "minutes": {
+        "type": "integer",
+        "maximum": 1440.0,
+        "minimum": 1.0,
+        "title": "Minutes"
+      },
+      "immediate_copper": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]{0,18})$",
+        "title": "Immediate Copper"
+      },
+      "vendor_copper": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]{0,18})$",
+        "title": "Vendor Copper"
+      },
+      "expenses_copper": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]{0,18})$",
+        "title": "Expenses Copper"
+      },
+      "loot": {
+        "items": {
+          "$ref": "#/components/schemas/Material"
+        },
+        "type": "array",
+        "maxItems": 100,
+        "title": "Loot"
+      },
+      "notes": {
+        "type": "string",
+        "maxLength": 500,
+        "minLength": 3,
+        "title": "Notes"
+      }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "id",
+      "expected_revision",
+      "farm_id",
+      "route_name",
+      "patch",
+      "ended_at",
+      "minutes",
+      "immediate_copper",
+      "vendor_copper",
+      "expenses_copper",
+      "notes"
+    ],
+    "title": "FarmSession"
   }
 }

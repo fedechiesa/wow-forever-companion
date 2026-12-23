@@ -1,4 +1,106 @@
 // Generated from FastAPI OpenAPI. Run scripts/generate-api-contracts.py; do not edit.
+export interface Abstention {
+  module: string;
+  subject: string;
+  reason: string;
+}
+
+export interface AdvisorMarket {
+  region?: "US" | "EU" | "KR" | "TW";
+  ruleset?: "PvP" | "Normal" | "RP" | "RP-PvP";
+  house?: "Horde" | "Alliance" | "Neutral";
+  economy_id?: string;
+  attested?: boolean;
+  reference?: string;
+}
+
+export interface AdvisorPlan {
+  engine_version?: "gold-advisor-v1";
+  generated_at: string;
+  profile_revision: number;
+  market_key: string;
+  market_attested: boolean;
+  spendable_copper: string;
+  recommended_reserve_copper: string;
+  raid_cost_copper: string | null;
+  weekly_cost_copper: string | null;
+  goal_remaining_copper: string | null;
+  recommendations: Array<Recommendation>;
+  abstentions: Array<Abstention>;
+  consumables: Array<ConsumableCost>;
+  quotes: Array<AdvisorQuote>;
+  sessions: Array<SessionView>;
+  farms: Array<FarmDefinition>;
+  limitations: Array<string>;
+}
+
+export interface AdvisorProfile {
+  character_name?: string;
+  character_class?: string;
+  race?: string;
+  level?: number;
+  faction?: "Horde" | "Alliance";
+  primary_spec?: string;
+  farming_spec?: string;
+  mount_percent?: number;
+  market?: AdvisorMarket;
+  gold_copper?: string;
+  reserve_copper?: string;
+  operation_cap_copper?: string;
+  auction_cut_bps?: number;
+  deposit_budget_copper?: string;
+  raids_per_week?: number;
+  farming_minutes?: number;
+  goal?: string;
+  goal_copper?: string | null;
+  professions?: Array<Profession>;
+  inventory?: Array<InventoryItem>;
+  recipes?: Array<AdvisorRecipe>;
+  consumables?: Array<Consumable>;
+}
+
+export interface AdvisorQuote {
+  id: string;
+  market_key: string;
+  item_key: string;
+  name: string;
+  unit_price_copper: string;
+  quantity: number;
+  kind: "listing" | "own_sale" | "vendor";
+  observed_at: string;
+  received_at: string;
+  reference: string;
+  source?: "manual_in_game";
+}
+
+export interface AdvisorRecipe {
+  id: string;
+  name: string;
+  profession: string;
+  skill_required: number;
+  known?: boolean;
+  confirmed_in_game?: boolean;
+  reference: string;
+  output_item: string;
+  output_quantity?: number;
+  materials: Array<Material>;
+  cooldown_hours?: number;
+  ready_at?: string | null;
+  service_fee_copper?: string;
+}
+
+export interface AdvisorSource {
+  id: string;
+  name: string;
+  status: string;
+  url: string;
+  detail: string;
+}
+
+export interface AdvisorSources {
+  sources: Array<AdvisorSource>;
+}
+
 export interface BucketPoint {
   scan_day: number;
   bucket_start?: string | null;
@@ -37,6 +139,22 @@ export interface CatalogPage {
   items: Array<CatalogItem>;
 }
 
+export interface Consumable {
+  item_key: string;
+  name: string;
+  per_raid: number;
+  recipe_id?: string | null;
+}
+
+export interface ConsumableCost {
+  item_key: string;
+  name: string;
+  quantity: number;
+  buy_copper: string | null;
+  craft_copper: string | null;
+  chosen: string;
+}
+
 export interface CoverageSummary {
   selected_position_count: number;
   observed_market_bucket_count: number;
@@ -48,6 +166,16 @@ export interface CoverageSummary {
   unobserved_market_position_count: number;
   price_ratio: MetricValue;
   availability_ratio: MetricValue;
+}
+
+export interface Evidence {
+  id: string;
+  item_key: string;
+  price_copper: string;
+  quantity: number;
+  observed_at: string;
+  reference: string;
+  source: string;
 }
 
 export interface EvidenceFact {
@@ -166,6 +294,34 @@ export interface EvidenceStatesPage {
   items: Array<EvidenceState>;
 }
 
+export interface FarmDefinition {
+  id: string;
+  name: string;
+  min_level: number;
+  character_class: string | null;
+  spec: string | null;
+  min_mount: number;
+  difficulty: string;
+  expected_loot: string;
+  patch_status: string;
+  minutes: number;
+}
+
+export interface FarmSession {
+  id: string;
+  expected_revision: number;
+  farm_id: string;
+  route_name: string;
+  patch: string;
+  ended_at: string;
+  minutes: number;
+  immediate_copper: string;
+  vendor_copper: string;
+  expenses_copper: string;
+  loot?: Array<Material>;
+  notes: string;
+}
+
 export interface HistoricalDeviationSignal {
   signal_type?: "historical_price_deviation";
   direction: "below_reference" | "above_reference" | "no_significant_deviation" | "insufficient_evidence";
@@ -189,6 +345,24 @@ export interface HistoricalTrendSignal {
   price_change_pct: MetricValue;
   evidence: SignalEvidence;
   explanation: string;
+}
+
+export interface InventoryItem {
+  item_key: string;
+  quantity: number;
+}
+
+export interface ManualObservation {
+  id: string;
+  expected_revision: number;
+  item_key: string;
+  name: string;
+  unit_price_copper: string;
+  quantity: number;
+  kind?: "listing" | "own_sale" | "vendor";
+  observed_at: string;
+  reference: string;
+  own_observation: true;
 }
 
 export interface MarketMetrics {
@@ -236,6 +410,11 @@ export interface MarketSignalsResponse {
   historical_trend: HistoricalTrendSignal;
 }
 
+export interface Material {
+  item_key: string;
+  quantity: number;
+}
+
 export interface MetricValue {
   value: string | null;
   unit: string;
@@ -244,6 +423,17 @@ export interface MetricValue {
   observation_count: number;
   first_day?: number | null;
   last_day?: number | null;
+}
+
+export interface Profession {
+  name: string;
+  level?: number | null;
+}
+
+export interface ProfileView {
+  revision: number;
+  updated_at: string | null;
+  profile: AdvisorProfile;
 }
 
 export interface ProvenanceSummary {
@@ -269,6 +459,22 @@ export interface QualityWarning {
   message: string;
 }
 
+export interface Recommendation {
+  id: string;
+  module: "crafting" | "flipping" | "farming" | "consumables" | "selling";
+  title: string;
+  action: string;
+  confidence: "low" | "medium";
+  risk: string;
+  capital_copper: string;
+  net_copper: string;
+  roi_bps: string | null;
+  calculation: Array<string>;
+  evidence: Array<Evidence>;
+  session_ids?: Array<string>;
+  conditional?: boolean;
+}
+
 export interface ResolvedWindow {
   spec: WindowSpec;
   anchor_day: number | null;
@@ -280,6 +486,11 @@ export interface ResolvedWindow {
   requested_position_count: number;
   calendar_start?: string | null;
   calendar_end_exclusive?: string | null;
+}
+
+export interface SaveProfile {
+  expected_revision: number;
+  profile: AdvisorProfile;
 }
 
 export interface SeriesContext {
@@ -318,6 +529,21 @@ export interface SeriesDiscoveryResponse {
   offset: number;
   has_more: boolean;
   ordering?: "mode_source_basis_export_id; not observation chronology";
+}
+
+export interface SessionView {
+  id: string;
+  farm_id: string;
+  route_name: string;
+  patch: string;
+  ended_at: string;
+  minutes: number;
+  immediate_copper: string;
+  vendor_copper: string;
+  expenses_copper: string;
+  loot: Array<Material>;
+  notes: string;
+  character_context: string;
 }
 
 export interface SignalEvidence {

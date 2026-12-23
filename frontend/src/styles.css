@@ -13,6 +13,63 @@
   --panel:#181e20
 }
 
+/* Gold Advisor follows the existing Companion palette and exact money display. */
+.view-nav { flex-wrap:wrap; gap:6px; }
+.advisor-shell { padding-bottom:60px; }
+.advisor-heading { display:flex; justify-content:space-between; align-items:center; gap:24px; margin:34px 0 26px; }
+.advisor-heading h1 { font-family:Georgia,serif; color:#f0e5ca; font-size:2.5rem; font-weight:500; margin:7px 0 12px; }
+.advisor-heading p,.advisor-panel>p { color:var(--muted); line-height:1.65; }
+.advisor-shell button { padding:10px 15px; }
+.advisor-shell .primary-button { background:#b99152; border-color:#d2ae6d; color:#111719; font-weight:650; }
+.advisor-metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin:18px 0; }
+.advisor-metric { min-width:0; border:1px solid var(--border); background:linear-gradient(130deg,#202623,#171e20); border-radius:9px; padding:20px; display:flex; flex-direction:column; gap:14px; }
+.advisor-metric>span { color:var(--muted); font-size:.82rem; }
+.advisor-metric .coin-amount { font-size:1.3rem; }
+.advisor-context { display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; color:var(--muted); font-size:.82rem; padding:10px 0 20px; }
+.advisor-context strong { color:var(--gold); font-weight:500; }
+.advisor-notice { padding:20px; border:1px solid #685738; background:#30291c; border-radius:8px; line-height:1.7; margin:10px 0 24px; }
+.advisor-error { color:#ffb2a5; }
+.advisor-panel { border:1px solid var(--border); background:var(--panel); border-radius:10px; padding:26px; margin-top:22px; }
+.advisor-panel h2 { margin-bottom:12px; color:#e9dfc8; }
+.advisor-panel h3 { color:#e0d2b7; }
+.advisor-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; margin-top:22px; }
+.advisor-recommendation,.advisor-farm { min-width:0; padding:22px; border:1px solid #3d473e; border-radius:8px; background:#111b1a; display:flex; flex-direction:column; gap:14px; }
+.advisor-card-tag { display:flex; justify-content:space-between; gap:12px; color:var(--gold); font-size:.77rem; text-transform:uppercase; letter-spacing:.06em; }
+.advisor-recommendation h3 { font-size:1.25rem; }
+.advisor-recommendation p,.advisor-farm p { color:#b4c0bb; line-height:1.6; overflow-wrap:anywhere; }
+.advisor-card-values { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.advisor-card-values .advisor-metric { padding:12px; background:#182220; }
+.advisor-risk { color:#d3bb90!important; font-size:.85rem; }
+.advisor-panel details { border-top:1px solid var(--border); padding-top:15px; margin-top:16px; }
+.advisor-panel summary { color:var(--gold); padding:4px 0; }
+.advisor-panel details p { margin:10px 0; line-height:1.65; }
+.advisor-evidence { border-left:2px solid #647b6d; padding-left:12px; margin-top:18px; overflow-wrap:anywhere; }
+.advisor-evidence .money-value { display:inline-flex; }
+.advisor-evidence small { color:var(--muted); }
+.advisor-abstentions>div { margin:16px 0; }
+.advisor-abstentions p { color:var(--muted); }
+.advisor-empty { padding:30px; margin:22px 0; border:1px dashed #4f584c; border-radius:6px; color:var(--muted); line-height:1.7; }
+.advisor-editor { display:flex; flex-direction:column; gap:20px; margin:22px 0; }
+.advisor-fields { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; }
+.advisor-editor h3 { margin-top:10px; }
+.advisor-check { flex-direction:row; align-items:center; line-height:1.6; }
+.advisor-check input { width:18px; height:18px; flex-shrink:0; accent-color:var(--gold); }
+.advisor-shell textarea { width:100%; padding:12px; background:#101719; color:#dce4df; border:1px solid var(--border); border-radius:6px; font:inherit; resize:vertical; }
+.advisor-form-end { display:flex; align-items:center; gap:16px; }
+.advisor-form-end span { color:#a5ccb0; }
+.advisor-section-heading { display:flex; justify-content:space-between; align-items:center; gap:20px; }
+.advisor-section-heading .eyebrow { margin-bottom:8px; }
+.advisor-table-wrap { overflow-x:auto; margin-top:18px; }
+.advisor-shell table { width:100%; border-collapse:collapse; }
+.advisor-shell th,.advisor-shell td { text-align:left; padding:13px 10px; border-bottom:1px solid var(--border); font-size:.85rem; }
+.advisor-shell th { color:var(--muted); font-weight:500; }
+.advisor-shell td small { color:var(--muted); }
+.advisor-source { margin:22px 0; }
+.advisor-source p,.advisor-limit { color:var(--muted); margin-top:8px!important; line-height:1.65; }
+.advisor-list-row { display:flex; justify-content:space-between; gap:16px; padding:12px 0; border-bottom:1px solid var(--border); align-items:center; }
+@media(max-width:1000px) { .advisor-fields { grid-template-columns:repeat(2,minmax(0,1fr)); } .advisor-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:680px) { .advisor-heading,.advisor-section-heading { align-items:flex-start; flex-direction:column; } .advisor-grid,.advisor-fields { grid-template-columns:1fr; } .advisor-heading h1 { font-size:2rem; } .advisor-panel { padding:18px; } .advisor-metric { padding:14px; } .view-nav { padding:10px; } }
+
 * {
   box-sizing:border-box
 }

@@ -118,6 +118,7 @@ function mockApi(override = () => undefined) {
   return calls;
 }
 async function mount(Component = App, props = {}) {
+  window.history.replaceState(null, "", "#history");
   const container = document.createElement("div"); document.body.append(container);
   root = createRoot(container);
   await act(async () => root.render(React.createElement(React.StrictMode, null, React.createElement(Component, props))));

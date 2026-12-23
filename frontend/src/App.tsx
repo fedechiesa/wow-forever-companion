@@ -13,10 +13,12 @@ import { contextKey, type WindowInput } from "./features/market/query";
 import { marketLabel, planAnalysis, resolveContext } from "./features/market/selection";
 import { useResource } from "./features/market/useResource";
 import { EvidenceDashboard } from "./features/evidence/EvidenceDashboard";
+import { GoldAdvisor, type AdvisorSection } from "./features/advisor/GoldAdvisor";
 
 export function App() {
-  const [view, setView] = useState<"history" | "evidence">(() => window.location.hash === "#evidence" ? "evidence" : "history");
-  return <><nav className="view-nav" aria-label="Secciones del companion"><button aria-pressed={view === "history"} onClick={() => setView("history")}>Análisis histórico</button><button aria-pressed={view === "evidence"} onClick={() => setView("evidence")}>Evidencia de mercado</button></nav>{view === "history" ? <HistoricalDashboard/> : <EvidenceDashboard/>}</>;
+  const sections: Array<[AdvisorSection | "history" | "evidence", string]> = [["advisor", "Gold Advisor"], ["character", "Mi personaje"], ["opportunities", "Oportunidades"], ["professions", "Profesiones"], ["farming", "Farming"], ["consumables", "Consumibles"], ["history", "Análisis histórico"], ["evidence", "Evidencia de mercado"]];
+  const [view, setView] = useState<AdvisorSection | "history" | "evidence">(() => sections.find(([key]) => window.location.hash === `#${key}`)?.[0] ?? "advisor");
+  return <><nav className="view-nav" aria-label="Secciones del companion">{sections.map(([key, title]) => <button key={key} aria-pressed={view === key} onClick={() => { setView(key); window.history.replaceState(null, "", `#${key}`); }}>{title}</button>)}</nav>{view === "history" ? <HistoricalDashboard/> : view === "evidence" ? <EvidenceDashboard/> : <GoldAdvisor key={view} section={view}/>}</>;
 }
 
 function HistoricalDashboard() {

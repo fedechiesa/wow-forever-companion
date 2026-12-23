@@ -7,6 +7,7 @@
     "incremental": false
   },
   "include": [
+    "src/features/advisor/money.ts",
     "src/api/client.ts",
     "src/api/evidence.ts",
     "src/api/catalog.ts",
