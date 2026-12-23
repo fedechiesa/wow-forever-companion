@@ -2463,6 +2463,9 @@
         "type": "array",
         "maxItems": 100,
         "title": "Consumables"
+      },
+      "trading_policy": {
+        "$ref": "#/components/schemas/TradingPolicy"
       }
     },
     "additionalProperties": false,
@@ -2520,11 +2523,101 @@
         "maxLength": 500,
         "title": "Reference",
         "default": ""
+      },
+      "auction_house_id": {
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 1.0
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Auction House Id"
+      },
+      "api_ruleset_id": {
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 1.0
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Api Ruleset Id"
+      },
+      "selection_evidence": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/MarketSelectionEvidence"
+          },
+          {
+            "type": "null"
+          }
+        ]
       }
     },
     "additionalProperties": false,
     "type": "object",
     "title": "AdvisorMarket"
+  },
+  "MarketSelectionEvidence": {
+    "properties": {
+      "selected_at": {
+        "type": "string",
+        "format": "date-time",
+        "title": "Selected At"
+      },
+      "basis": {
+        "type": "string",
+        "const": "explicit_user_in_game_comparison",
+        "title": "Basis"
+      },
+      "confidence": {
+        "type": "string",
+        "const": "high_operational",
+        "title": "Confidence"
+      },
+      "compared_materials": {
+        "type": "integer",
+        "maximum": 100.0,
+        "minimum": 1.0,
+        "title": "Compared Materials"
+      },
+      "maximum_difference_bps": {
+        "type": "integer",
+        "maximum": 10000.0,
+        "minimum": 0.0,
+        "title": "Maximum Difference Bps"
+      },
+      "statement": {
+        "type": "string",
+        "maxLength": 500,
+        "minLength": 3,
+        "title": "Statement"
+      },
+      "limitations": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array",
+        "title": "Limitations"
+      }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "selected_at",
+      "basis",
+      "confidence",
+      "compared_materials",
+      "maximum_difference_bps",
+      "statement",
+      "limitations"
+    ],
+    "title": "MarketSelectionEvidence"
   },
   "Profession": {
     "properties": {
@@ -2665,6 +2758,45 @@
         "pattern": "^(0|[1-9][0-9]{0,18})$",
         "title": "Service Fee Copper",
         "default": "0"
+      },
+      "sale_mode": {
+        "type": "string",
+        "enum": [
+          "auction",
+          "service"
+        ],
+        "title": "Sale Mode",
+        "default": "auction"
+      },
+      "customer_price_copper": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]{0,18})$",
+        "title": "Customer Price Copper",
+        "default": "0"
+      },
+      "customer_materials": {
+        "type": "boolean",
+        "title": "Customer Materials",
+        "default": false
+      },
+      "confirmed_orders": {
+        "type": "integer",
+        "maximum": 1000.0,
+        "minimum": 0.0,
+        "title": "Confirmed Orders",
+        "default": 0
+      },
+      "vendor_output_copper": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Vendor Output Copper"
       }
     },
     "additionalProperties": false,
@@ -2744,6 +2876,69 @@
       "per_raid"
     ],
     "title": "Consumable"
+  },
+  "TradingPolicy": {
+    "properties": {
+      "minimum_profit_copper": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]{0,18})$",
+        "title": "Minimum Profit Copper",
+        "default": "10000"
+      },
+      "minimum_roi_bps": {
+        "type": "integer",
+        "maximum": 100000.0,
+        "minimum": 0.0,
+        "title": "Minimum Roi Bps",
+        "default": 1000
+      },
+      "exit_discount_bps": {
+        "type": "integer",
+        "maximum": 9000.0,
+        "minimum": 0.0,
+        "title": "Exit Discount Bps",
+        "default": 1000
+      },
+      "max_batches_per_recipe": {
+        "type": "integer",
+        "maximum": 50.0,
+        "minimum": 1.0,
+        "title": "Max Batches Per Recipe",
+        "default": 5
+      },
+      "max_plan_actions": {
+        "type": "integer",
+        "maximum": 50.0,
+        "minimum": 1.0,
+        "title": "Max Plan Actions",
+        "default": 20
+      },
+      "priority": {
+        "type": "string",
+        "enum": [
+          "net_profit",
+          "roi",
+          "capital"
+        ],
+        "title": "Priority",
+        "default": "net_profit"
+      },
+      "disenchant_context": {
+        "type": "string",
+        "maxLength": 120,
+        "title": "Disenchant Context",
+        "default": "unverified"
+      },
+      "forever_build": {
+        "type": "string",
+        "maxLength": 80,
+        "title": "Forever Build",
+        "default": "unverified"
+      }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "TradingPolicy"
   },
   "AdvisorPlan": {
     "properties": {
@@ -3573,5 +3768,1206 @@
       "notes"
     ],
     "title": "FarmSession"
+  },
+  "TradingPlan": {
+    "properties": {
+      "engine_version": {
+        "type": "string",
+        "const": "gold-advisor-depth-v2",
+        "title": "Engine Version",
+        "default": "gold-advisor-depth-v2"
+      },
+      "generated_at": {
+        "type": "string",
+        "format": "date-time",
+        "title": "Generated At"
+      },
+      "profile_revision": {
+        "type": "integer",
+        "title": "Profile Revision"
+      },
+      "snapshot": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/SnapshotView"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "budget_copper": {
+        "type": "string",
+        "pattern": "^-?(0|[1-9][0-9]*)$",
+        "title": "Budget Copper"
+      },
+      "committed_copper": {
+        "type": "string",
+        "pattern": "^-?(0|[1-9][0-9]*)$",
+        "title": "Committed Copper"
+      },
+      "selected_capital_copper": {
+        "type": "string",
+        "pattern": "^-?(0|[1-9][0-9]*)$",
+        "title": "Selected Capital Copper"
+      },
+      "unallocated_copper": {
+        "type": "string",
+        "pattern": "^-?(0|[1-9][0-9]*)$",
+        "title": "Unallocated Copper"
+      },
+      "estimated_net_copper": {
+        "type": "string",
+        "pattern": "^-?(0|[1-9][0-9]*)$",
+        "title": "Estimated Net Copper"
+      },
+      "selected": {
+        "items": {
+          "$ref": "#/components/schemas/TradingAction"
+        },
+        "type": "array",
+        "title": "Selected"
+      },
+      "ranking": {
+        "items": {
+          "$ref": "#/components/schemas/TradingAction"
+        },
+        "type": "array",
+        "title": "Ranking"
+      },
+      "warnings": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array",
+        "title": "Warnings"
+      },
+      "abstentions": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array",
+        "title": "Abstentions"
+      },
+      "optimization": {
+        "type": "string",
+        "title": "Optimization"
+      },
+      "source_comparisons": {
+        "items": {
+          "$ref": "#/components/schemas/SourceComparison"
+        },
+        "type": "array",
+        "title": "Source Comparisons"
+      },
+      "source_notes": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array",
+        "title": "Source Notes"
+      }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "generated_at",
+      "profile_revision",
+      "snapshot",
+      "budget_copper",
+      "committed_copper",
+      "selected_capital_copper",
+      "unallocated_copper",
+      "estimated_net_copper",
+      "selected",
+      "ranking",
+      "warnings",
+      "abstentions",
+      "optimization"
+    ],
+    "title": "TradingPlan"
+  },
+  "SnapshotView": {
+    "properties": {
+      "id": {
+        "type": "string",
+        "title": "Id"
+      },
+      "market_key": {
+        "type": "string",
+        "title": "Market Key"
+      },
+      "listing_as_of": {
+        "type": "string",
+        "format": "date-time",
+        "title": "Listing As Of"
+      },
+      "commodity_as_of": {
+        "type": "string",
+        "format": "date-time",
+        "title": "Commodity As Of"
+      },
+      "received_at": {
+        "type": "string",
+        "format": "date-time",
+        "title": "Received At"
+      },
+      "namespace": {
+        "type": "string",
+        "title": "Namespace"
+      },
+      "house_id": {
+        "type": "integer",
+        "title": "House Id"
+      },
+      "content_hash": {
+        "type": "string",
+        "title": "Content Hash"
+      },
+      "item_count": {
+        "type": "integer",
+        "title": "Item Count"
+      },
+      "listing_count": {
+        "type": "integer",
+        "title": "Listing Count"
+      },
+      "stale": {
+        "type": "boolean",
+        "title": "Stale",
+        "default": false
+      },
+      "primary_source": {
+        "type": "string",
+        "enum": [
+          "blizzard_forever",
+          "auctionator_verified"
+        ],
+        "title": "Primary Source",
+        "default": "blizzard_forever"
+      },
+      "depth_available": {
+        "type": "boolean",
+        "title": "Depth Available",
+        "default": true
+      }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "id",
+      "market_key",
+      "listing_as_of",
+      "commodity_as_of",
+      "received_at",
+      "namespace",
+      "house_id",
+      "content_hash",
+      "item_count",
+      "listing_count"
+    ],
+    "title": "SnapshotView"
+  },
+  "TradingAction": {
+    "properties": {
+      "id": {
+        "type": "string",
+        "title": "Id"
+      },
+      "strategy": {
+        "type": "string",
+        "enum": [
+          "craft",
+          "shuffle",
+          "green_disenchant",
+          "service",
+          "statistical_flip"
+        ],
+        "title": "Strategy"
+      },
+      "exit_method": {
+        "type": "string",
+        "title": "Exit Method"
+      },
+      "recipe_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Recipe Id"
+      },
+      "title": {
+        "type": "string",
+        "title": "Title"
+      },
+      "output_item": {
+        "type": "string",
+        "title": "Output Item"
+      },
+      "output_quantity": {
+        "type": "integer",
+        "title": "Output Quantity"
+      },
+      "capital_copper": {
+        "type": "string",
+        "pattern": "^-?(0|[1-9][0-9]*)$",
+        "title": "Capital Copper"
+      },
+      "economic_cost_copper": {
+        "type": "string",
+        "pattern": "^-?(0|[1-9][0-9]*)$",
+        "title": "Economic Cost Copper"
+      },
+      "estimated_net_copper": {
+        "type": "string",
+        "pattern": "^-?(0|[1-9][0-9]*)$",
+        "title": "Estimated Net Copper"
+      },
+      "roi_bps": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)$"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Roi Bps"
+      },
+      "maximum_input_cost_copper": {
+        "type": "string",
+        "pattern": "^-?(0|[1-9][0-9]*)$",
+        "title": "Maximum Input Cost Copper"
+      },
+      "purchases": {
+        "items": {
+          "$ref": "#/components/schemas/PurchaseLine"
+        },
+        "type": "array",
+        "title": "Purchases"
+      },
+      "inventory_used": {
+        "items": {
+          "$ref": "#/components/schemas/Material"
+        },
+        "type": "array",
+        "title": "Inventory Used"
+      },
+      "market_used": {
+        "items": {
+          "$ref": "#/components/schemas/Material"
+        },
+        "type": "array",
+        "title": "Market Used"
+      },
+      "exits": {
+        "items": {
+          "$ref": "#/components/schemas/ExitComparison"
+        },
+        "type": "array",
+        "title": "Exits"
+      },
+      "liquidity": {
+        "type": "string",
+        "title": "Liquidity"
+      },
+      "historical_sale_units": {
+        "type": "integer",
+        "title": "Historical Sale Units"
+      },
+      "executable": {
+        "type": "boolean",
+        "title": "Executable"
+      },
+      "warnings": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array",
+        "title": "Warnings"
+      },
+      "calculation": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array",
+        "title": "Calculation"
+      },
+      "snapshot_id": {
+        "type": "string",
+        "title": "Snapshot Id"
+      },
+      "valuation_sources": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array",
+        "title": "Valuation Sources"
+      }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "id",
+      "strategy",
+      "exit_method",
+      "recipe_id",
+      "title",
+      "output_item",
+      "output_quantity",
+      "capital_copper",
+      "economic_cost_copper",
+      "estimated_net_copper",
+      "roi_bps",
+      "maximum_input_cost_copper",
+      "purchases",
+      "inventory_used",
+      "market_used",
+      "exits",
+      "liquidity",
+      "historical_sale_units",
+      "executable",
+      "warnings",
+      "calculation",
+      "snapshot_id"
+    ],
+    "title": "TradingAction"
+  },
+  "PurchaseLine": {
+    "properties": {
+      "item_key": {
+        "type": "string",
+        "title": "Item Key"
+      },
+      "needed_quantity": {
+        "type": "integer",
+        "title": "Needed Quantity"
+      },
+      "purchase_quantity": {
+        "type": "integer",
+        "title": "Purchase Quantity"
+      },
+      "inventory_quantity": {
+        "type": "integer",
+        "title": "Inventory Quantity"
+      },
+      "cost_copper": {
+        "type": "string",
+        "pattern": "^-?(0|[1-9][0-9]*)$",
+        "title": "Cost Copper"
+      },
+      "average_unit_copper": {
+        "type": "string",
+        "title": "Average Unit Copper"
+      },
+      "maximum_unit_copper": {
+        "type": "string",
+        "pattern": "^-?(0|[1-9][0-9]*)$",
+        "title": "Maximum Unit Copper"
+      },
+      "auction_ids": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array",
+        "title": "Auction Ids"
+      },
+      "price_levels": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array",
+        "title": "Price Levels"
+      }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "item_key",
+      "needed_quantity",
+      "purchase_quantity",
+      "inventory_quantity",
+      "cost_copper",
+      "average_unit_copper",
+      "maximum_unit_copper",
+      "auction_ids",
+      "price_levels"
+    ],
+    "title": "PurchaseLine"
+  },
+  "ExitComparison": {
+    "properties": {
+      "exit": {
+        "type": "string",
+        "title": "Exit"
+      },
+      "net_receipts_copper": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)$"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Net Receipts Copper"
+      },
+      "economic_profit_copper": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)$"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Economic Profit Copper"
+      },
+      "margin_vs_materials_sale_copper": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)$"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Margin Vs Materials Sale Copper"
+      },
+      "reason": {
+        "type": "string",
+        "title": "Reason"
+      }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "exit",
+      "net_receipts_copper",
+      "economic_profit_copper",
+      "margin_vs_materials_sale_copper",
+      "reason"
+    ],
+    "title": "ExitComparison"
+  },
+  "SourceComparison": {
+    "properties": {
+      "item_key": {
+        "type": "string",
+        "title": "Item Key"
+      },
+      "preferred_source": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Preferred Source"
+      },
+      "blizzard_price_copper": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Blizzard Price Copper"
+      },
+      "auctionator_price_copper": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Auctionator Price Copper"
+      },
+      "effective_at": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Effective At"
+      },
+      "difference_bps": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Difference Bps"
+      },
+      "reasons": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array",
+        "title": "Reasons"
+      },
+      "references": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array",
+        "title": "References"
+      },
+      "observations": {
+        "items": {
+          "$ref": "#/components/schemas/SourceDatum"
+        },
+        "type": "array",
+        "title": "Observations"
+      }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "item_key",
+      "preferred_source",
+      "blizzard_price_copper",
+      "auctionator_price_copper",
+      "effective_at",
+      "difference_bps",
+      "reasons",
+      "references"
+    ],
+    "title": "SourceComparison"
+  },
+  "SourceDatum": {
+    "properties": {
+      "source": {
+        "type": "string",
+        "title": "Source"
+      },
+      "price_copper": {
+        "type": "string",
+        "title": "Price Copper"
+      },
+      "effective_at": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Effective At"
+      },
+      "received_at": {
+        "type": "string",
+        "format": "date-time",
+        "title": "Received At"
+      },
+      "age_seconds": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Age Seconds"
+      },
+      "eligible": {
+        "type": "boolean",
+        "title": "Eligible"
+      },
+      "contains_depth": {
+        "type": "boolean",
+        "title": "Contains Depth"
+      },
+      "reference": {
+        "type": "string",
+        "title": "Reference"
+      }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "source",
+      "price_copper",
+      "effective_at",
+      "received_at",
+      "age_seconds",
+      "eligible",
+      "contains_depth",
+      "reference"
+    ],
+    "title": "SourceDatum"
+  },
+  "DepthQuote": {
+    "properties": {
+      "snapshot": {
+        "$ref": "#/components/schemas/SnapshotView"
+      },
+      "item_key": {
+        "type": "string",
+        "title": "Item Key"
+      },
+      "requested_quantity": {
+        "type": "integer",
+        "title": "Requested Quantity"
+      },
+      "purchased_quantity": {
+        "type": "integer",
+        "title": "Purchased Quantity"
+      },
+      "total_available": {
+        "type": "integer",
+        "title": "Total Available"
+      },
+      "cost_copper": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)$"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Cost Copper"
+      },
+      "average_unit_copper": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Average Unit Copper"
+      },
+      "marginal_unit_copper": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Marginal Unit Copper"
+      },
+      "levels": {
+        "items": {
+          "$ref": "#/components/schemas/PriceLevel"
+        },
+        "type": "array",
+        "title": "Levels"
+      },
+      "warnings": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array",
+        "title": "Warnings"
+      }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "snapshot",
+      "item_key",
+      "requested_quantity",
+      "purchased_quantity",
+      "total_available",
+      "cost_copper",
+      "average_unit_copper",
+      "marginal_unit_copper",
+      "levels",
+      "warnings"
+    ],
+    "title": "DepthQuote"
+  },
+  "PriceLevel": {
+    "properties": {
+      "unit_numerator": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]{0,18})$",
+        "title": "Unit Numerator"
+      },
+      "unit_denominator": {
+        "type": "integer",
+        "maximum": 1000000.0,
+        "minimum": 1.0,
+        "title": "Unit Denominator"
+      },
+      "quantity": {
+        "type": "integer",
+        "maximum": 2147483647.0,
+        "minimum": 1.0,
+        "title": "Quantity"
+      },
+      "auction_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Auction Id"
+      },
+      "divisible": {
+        "type": "boolean",
+        "title": "Divisible"
+      }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "unit_numerator",
+      "unit_denominator",
+      "quantity",
+      "auction_id",
+      "divisible"
+    ],
+    "title": "PriceLevel"
+  },
+  "TradingOperations": {
+    "properties": {
+      "operations": {
+        "items": {
+          "$ref": "#/components/schemas/TradingOperation"
+        },
+        "type": "array",
+        "title": "Operations"
+      }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "operations"
+    ],
+    "title": "TradingOperations"
+  },
+  "TradingOperation": {
+    "properties": {
+      "id": {
+        "type": "string",
+        "title": "Id"
+      },
+      "request_id": {
+        "type": "string",
+        "title": "Request Id"
+      },
+      "market_key": {
+        "type": "string",
+        "title": "Market Key"
+      },
+      "profile_revision": {
+        "type": "integer",
+        "title": "Profile Revision"
+      },
+      "created_at": {
+        "type": "string",
+        "format": "date-time",
+        "title": "Created At"
+      },
+      "updated_at": {
+        "type": "string",
+        "format": "date-time",
+        "title": "Updated At"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "reserved",
+          "executed",
+          "settled",
+          "cancelled"
+        ],
+        "title": "Status"
+      },
+      "action": {
+        "$ref": "#/components/schemas/TradingAction"
+      },
+      "actual_cost_copper": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Actual Cost Copper"
+      },
+      "actual_gross_copper": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Actual Gross Copper"
+      },
+      "actual_fees_copper": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Actual Fees Copper"
+      },
+      "actual_inventory_basis_copper": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Actual Inventory Basis Copper"
+      },
+      "realized_profit_copper": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)$"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Realized Profit Copper"
+      },
+      "estimate_error_copper": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)$"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Estimate Error Copper"
+      },
+      "notes": {
+        "type": "string",
+        "title": "Notes",
+        "default": ""
+      },
+      "actual_outcomes": {
+        "items": {
+          "$ref": "#/components/schemas/Material"
+        },
+        "type": "array",
+        "title": "Actual Outcomes"
+      }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "id",
+      "request_id",
+      "market_key",
+      "profile_revision",
+      "created_at",
+      "updated_at",
+      "status",
+      "action"
+    ],
+    "title": "TradingOperation"
+  },
+  "SelectMarket": {
+    "properties": {
+      "request_id": {
+        "type": "string",
+        "title": "Request Id"
+      },
+      "expected_revision": {
+        "type": "integer",
+        "minimum": 0.0,
+        "title": "Expected Revision"
+      },
+      "house_id": {
+        "type": "integer",
+        "const": 113,
+        "title": "House Id",
+        "default": 113
+      },
+      "compared_materials": {
+        "type": "integer",
+        "maximum": 100.0,
+        "minimum": 1.0,
+        "title": "Compared Materials",
+        "default": 4
+      },
+      "maximum_difference_bps": {
+        "type": "integer",
+        "maximum": 10000.0,
+        "minimum": 0.0,
+        "title": "Maximum Difference Bps",
+        "default": 200
+      },
+      "statement": {
+        "type": "string",
+        "maxLength": 500,
+        "minLength": 3,
+        "title": "Statement"
+      }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "request_id",
+      "expected_revision",
+      "statement"
+    ],
+    "title": "SelectMarket"
+  },
+  "RefreshMarket": {
+    "properties": {
+      "expected_revision": {
+        "type": "integer",
+        "minimum": 1.0,
+        "title": "Expected Revision"
+      }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "expected_revision"
+    ],
+    "title": "RefreshMarket"
+  },
+  "ReservePlan": {
+    "properties": {
+      "request_id": {
+        "type": "string",
+        "title": "Request Id"
+      },
+      "expected_revision": {
+        "type": "integer",
+        "minimum": 1.0,
+        "title": "Expected Revision"
+      },
+      "snapshot_id": {
+        "type": "string",
+        "title": "Snapshot Id"
+      },
+      "action_ids": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array",
+        "maxItems": 50,
+        "minItems": 1,
+        "title": "Action Ids"
+      }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "request_id",
+      "expected_revision",
+      "snapshot_id",
+      "action_ids"
+    ],
+    "title": "ReservePlan"
+  },
+  "SettleOperation": {
+    "properties": {
+      "expected_status": {
+        "type": "string",
+        "enum": [
+          "reserved",
+          "executed"
+        ],
+        "title": "Expected Status"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "executed",
+          "settled",
+          "cancelled"
+        ],
+        "title": "Status"
+      },
+      "actual_cost_copper": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Actual Cost Copper"
+      },
+      "actual_gross_copper": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Actual Gross Copper"
+      },
+      "actual_fees_copper": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Actual Fees Copper"
+      },
+      "actual_inventory_basis_copper": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Actual Inventory Basis Copper"
+      },
+      "notes": {
+        "type": "string",
+        "maxLength": 1000,
+        "title": "Notes",
+        "default": ""
+      },
+      "actual_outcomes": {
+        "items": {
+          "$ref": "#/components/schemas/Material"
+        },
+        "type": "array",
+        "maxItems": 100,
+        "title": "Actual Outcomes"
+      }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "expected_status",
+      "status"
+    ],
+    "title": "SettleOperation"
+  },
+  "HybridSourceStatus": {
+    "properties": {
+      "periodic_enabled": {
+        "type": "boolean",
+        "title": "Periodic Enabled"
+      },
+      "refresh_seconds": {
+        "type": "integer",
+        "title": "Refresh Seconds"
+      },
+      "official_retention_days": {
+        "type": "integer",
+        "title": "Official Retention Days"
+      },
+      "last_attempt": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Last Attempt"
+      },
+      "last_success": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Last Success"
+      },
+      "updater_status": {
+        "type": "string",
+        "title": "Updater Status"
+      },
+      "persisted_native_launch_states": {
+        "type": "integer",
+        "title": "Persisted Native Launch States"
+      },
+      "reviewed_binding_count": {
+        "type": "integer",
+        "title": "Reviewed Binding Count"
+      },
+      "notes": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array",
+        "title": "Notes"
+      }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "periodic_enabled",
+      "refresh_seconds",
+      "official_retention_days",
+      "last_attempt",
+      "last_success",
+      "updater_status",
+      "persisted_native_launch_states",
+      "reviewed_binding_count",
+      "notes"
+    ],
+    "title": "HybridSourceStatus"
   }
 }

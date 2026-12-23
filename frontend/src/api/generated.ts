@@ -12,6 +12,9 @@ export interface AdvisorMarket {
   economy_id?: string;
   attested?: boolean;
   reference?: string;
+  auction_house_id?: number | null;
+  api_ruleset_id?: number | null;
+  selection_evidence?: MarketSelectionEvidence | null;
 }
 
 export interface AdvisorPlan {
@@ -57,6 +60,7 @@ export interface AdvisorProfile {
   inventory?: Array<InventoryItem>;
   recipes?: Array<AdvisorRecipe>;
   consumables?: Array<Consumable>;
+  trading_policy?: TradingPolicy;
 }
 
 export interface AdvisorQuote {
@@ -87,6 +91,11 @@ export interface AdvisorRecipe {
   cooldown_hours?: number;
   ready_at?: string | null;
   service_fee_copper?: string;
+  sale_mode?: "auction" | "service";
+  customer_price_copper?: string;
+  customer_materials?: boolean;
+  confirmed_orders?: number;
+  vendor_output_copper?: string | null;
 }
 
 export interface AdvisorSource {
@@ -166,6 +175,19 @@ export interface CoverageSummary {
   unobserved_market_position_count: number;
   price_ratio: MetricValue;
   availability_ratio: MetricValue;
+}
+
+export interface DepthQuote {
+  snapshot: SnapshotView;
+  item_key: string;
+  requested_quantity: number;
+  purchased_quantity: number;
+  total_available: number;
+  cost_copper: string | null;
+  average_unit_copper: string | null;
+  marginal_unit_copper: string | null;
+  levels: Array<PriceLevel>;
+  warnings: Array<string>;
 }
 
 export interface Evidence {
@@ -294,6 +316,14 @@ export interface EvidenceStatesPage {
   items: Array<EvidenceState>;
 }
 
+export interface ExitComparison {
+  exit: string;
+  net_receipts_copper: string | null;
+  economic_profit_copper: string | null;
+  margin_vs_materials_sale_copper: string | null;
+  reason: string;
+}
+
 export interface FarmDefinition {
   id: string;
   name: string;
@@ -347,6 +377,18 @@ export interface HistoricalTrendSignal {
   explanation: string;
 }
 
+export interface HybridSourceStatus {
+  periodic_enabled: boolean;
+  refresh_seconds: number;
+  official_retention_days: number;
+  last_attempt: string | null;
+  last_success: string | null;
+  updater_status: string;
+  persisted_native_launch_states: number;
+  reviewed_binding_count: number;
+  notes: Array<string>;
+}
+
 export interface InventoryItem {
   item_key: string;
   quantity: number;
@@ -394,6 +436,16 @@ export interface MarketMetricsResponse {
   provenance: ProvenanceSummary;
 }
 
+export interface MarketSelectionEvidence {
+  selected_at: string;
+  basis: "explicit_user_in_game_comparison";
+  confidence: "high_operational";
+  compared_materials: number;
+  maximum_difference_bps: number;
+  statement: string;
+  limitations: Array<string>;
+}
+
 export interface MarketSignalsResponse {
   analysis_version?: "3b1-v1";
   metrics_analysis_version?: "3a-v1";
@@ -425,6 +477,14 @@ export interface MetricValue {
   last_day?: number | null;
 }
 
+export interface PriceLevel {
+  unit_numerator: string;
+  unit_denominator: number;
+  quantity: number;
+  auction_id: string | null;
+  divisible: boolean;
+}
+
 export interface Profession {
   name: string;
   level?: number | null;
@@ -443,6 +503,18 @@ export interface ProvenanceSummary {
   referenced_import_ids: Array<number>;
   export_state_hash?: string | null;
   first_received_at?: string | null;
+}
+
+export interface PurchaseLine {
+  item_key: string;
+  needed_quantity: number;
+  purchase_quantity: number;
+  inventory_quantity: number;
+  cost_copper: string;
+  average_unit_copper: string;
+  maximum_unit_copper: string;
+  auction_ids: Array<string>;
+  price_levels: Array<string>;
 }
 
 export interface QualitySummary {
@@ -475,6 +547,17 @@ export interface Recommendation {
   conditional?: boolean;
 }
 
+export interface RefreshMarket {
+  expected_revision: number;
+}
+
+export interface ReservePlan {
+  request_id: string;
+  expected_revision: number;
+  snapshot_id: string;
+  action_ids: Array<string>;
+}
+
 export interface ResolvedWindow {
   spec: WindowSpec;
   anchor_day: number | null;
@@ -491,6 +574,15 @@ export interface ResolvedWindow {
 export interface SaveProfile {
   expected_revision: number;
   profile: AdvisorProfile;
+}
+
+export interface SelectMarket {
+  request_id: string;
+  expected_revision: number;
+  house_id?: 113;
+  compared_materials?: number;
+  maximum_difference_bps?: number;
+  statement: string;
 }
 
 export interface SeriesContext {
@@ -546,6 +638,17 @@ export interface SessionView {
   character_context: string;
 }
 
+export interface SettleOperation {
+  expected_status: "reserved" | "executed";
+  status: "executed" | "settled" | "cancelled";
+  actual_cost_copper?: string | null;
+  actual_gross_copper?: string | null;
+  actual_fees_copper?: string | null;
+  actual_inventory_basis_copper?: string | null;
+  notes?: string;
+  actual_outcomes?: Array<Material>;
+}
+
 export interface SignalEvidence {
   status: "sufficient" | "insufficient";
   reasons: Array<EvidenceReason>;
@@ -570,6 +673,124 @@ export interface SignalParameters {
   max_latest_price_lag?: number;
   require_native_l?: boolean;
   require_known_temporal_basis?: boolean;
+}
+
+export interface SnapshotView {
+  id: string;
+  market_key: string;
+  listing_as_of: string;
+  commodity_as_of: string;
+  received_at: string;
+  namespace: string;
+  house_id: number;
+  content_hash: string;
+  item_count: number;
+  listing_count: number;
+  stale?: boolean;
+  primary_source?: "blizzard_forever" | "auctionator_verified";
+  depth_available?: boolean;
+}
+
+export interface SourceComparison {
+  item_key: string;
+  preferred_source: string | null;
+  blizzard_price_copper: string | null;
+  auctionator_price_copper: string | null;
+  effective_at: string | null;
+  difference_bps: string | null;
+  reasons: Array<string>;
+  references: Array<string>;
+  observations?: Array<SourceDatum>;
+}
+
+export interface SourceDatum {
+  source: string;
+  price_copper: string;
+  effective_at: string | null;
+  received_at: string;
+  age_seconds: number | null;
+  eligible: boolean;
+  contains_depth: boolean;
+  reference: string;
+}
+
+export interface TradingAction {
+  id: string;
+  strategy: "craft" | "shuffle" | "green_disenchant" | "service" | "statistical_flip";
+  exit_method: string;
+  recipe_id: string | null;
+  title: string;
+  output_item: string;
+  output_quantity: number;
+  capital_copper: string;
+  economic_cost_copper: string;
+  estimated_net_copper: string;
+  roi_bps: string | null;
+  maximum_input_cost_copper: string;
+  purchases: Array<PurchaseLine>;
+  inventory_used: Array<Material>;
+  market_used: Array<Material>;
+  exits: Array<ExitComparison>;
+  liquidity: string;
+  historical_sale_units: number;
+  executable: boolean;
+  warnings: Array<string>;
+  calculation: Array<string>;
+  snapshot_id: string;
+  valuation_sources?: Array<string>;
+}
+
+export interface TradingOperation {
+  id: string;
+  request_id: string;
+  market_key: string;
+  profile_revision: number;
+  created_at: string;
+  updated_at: string;
+  status: "reserved" | "executed" | "settled" | "cancelled";
+  action: TradingAction;
+  actual_cost_copper?: string | null;
+  actual_gross_copper?: string | null;
+  actual_fees_copper?: string | null;
+  actual_inventory_basis_copper?: string | null;
+  realized_profit_copper?: string | null;
+  estimate_error_copper?: string | null;
+  notes?: string;
+  actual_outcomes?: Array<Material>;
+}
+
+export interface TradingOperations {
+  operations: Array<TradingOperation>;
+}
+
+export interface TradingPlan {
+  engine_version?: "gold-advisor-depth-v2";
+  generated_at: string;
+  profile_revision: number;
+  snapshot: SnapshotView | null;
+  budget_copper: string;
+  committed_copper: string;
+  selected_capital_copper: string;
+  unallocated_copper: string;
+  estimated_net_copper: string;
+  selected: Array<TradingAction>;
+  ranking: Array<TradingAction>;
+  warnings: Array<string>;
+  abstentions: Array<string>;
+  optimization: string;
+  source_comparisons?: Array<SourceComparison>;
+  source_notes?: Array<string>;
+}
+
+export interface TradingPolicy {
+  minimum_profit_copper?: string;
+  minimum_roi_bps?: number;
+  exit_discount_bps?: number;
+  max_batches_per_recipe?: number;
+  max_plan_actions?: number;
+  priority?: "net_profit" | "roi" | "capital";
+  disenchant_context?: string;
+  forever_build?: string;
 }
 
 export interface WindowSpec {

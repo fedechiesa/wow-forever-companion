@@ -2,13 +2,13 @@ import { assertResponse } from "./contracts";
 import type { AdvisorPlan, AdvisorProfile, AdvisorSources, FarmSession, ManualObservation, ProfileView } from "./generated";
 
 const base = (import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000").replace(/\/+$/, "");
-type Schema = "ProfileView" | "AdvisorPlan" | "AdvisorSources" | "AdvisorQuote" | "SessionView";
-async function request<T>(path: string, schema: Schema, body?: unknown, signal?: AbortSignal): Promise<T> {
+type Schema = "ProfileView" | "AdvisorPlan" | "AdvisorSources" | "AdvisorQuote" | "SessionView" | "TradingPlan" | "DepthQuote" | "SnapshotView" | "TradingOperations" | "TradingOperation" | "HybridSourceStatus";
+export async function request<T>(path: string, schema: Schema, body?: unknown, signal?: AbortSignal, milliseconds=15000): Promise<T> {
   const controller = new AbortController();
   const abort = () => controller.abort();
   signal?.addEventListener("abort", abort, { once: true });
   if (signal?.aborted) abort();
-  const timer = setTimeout(abort, 15000);
+  const timer = setTimeout(abort, milliseconds);
   try {
     const response = await fetch(`${base}/advisor/${path}`, {
       method: body === undefined ? "GET" : "POST", signal: controller.signal,
