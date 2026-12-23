@@ -1,14 +1,18 @@
 # WoW Forever Companion
 
-**Gold Advisor MVP — 23/12/2026:** perfil persistente, observaciones propias de
-mercado, recetas/cooldowns, farming, consumibles y recomendaciones determinísticas
-con cálculo y evidencia. [Uso y fuentes](docs/GOLD_ADVISOR.md).
-La actualización automática externa y la importación auténtica protegida siguen
-pendientes; no se incluyen precios simulados en el Advisor.
+**Gold Advisor avanzado — 23/12/2026:** mercado US / PvP / Horde / house 113
+seleccionado por el usuario; API oficial de Blizzard, profundidad real, ranking
+de recetas, plan financiable y registro de resultados. Conciliación híbrida con
+Auctionator sujeta a identidad, autorización y fecha efectiva verificables.
+[Motor, fórmulas, fuentes y límites](docs/ADVANCED_GOLD_ADVISOR.md).
+Las recetas personales se cargan desde Profesiones. El desencantamiento espera
+distribuciones verificadas de Forever; las capturas auténticas protegidas siguen
+sin importarse. No se incluyen precios simulados en el Advisor.
 
 Instancia local preparada en esta computadora: `scripts\Advisor.ps1 Start`,
-después <http://127.0.0.1:5174>. Configurar **Mi personaje** y cargar observaciones
-propias para obtener alternativas. [Validación](docs/GOLD_ADVISOR_VALIDATION.md).
+después <http://127.0.0.1:5174>. Blizzard se actualiza cada 30 minutos mientras
+esa API local esté abierta. Configurar **Profesiones** y revisar las abstenciones.
+[Antecedentes del MVP](docs/GOLD_ADVISOR_VALIDATION.md).
 Los estados de Fases 1–7 descritos debajo se conservan como antecedentes.
 
 > **Portfolio overview (English):** A market intelligence engineering project for World of Warcraft auction data. Focuses on ingestion contracts, historical persistence and explainable market statistics; real-world integration remains under validation.

@@ -1,5 +1,9 @@
 # Gold Advisor — Personalized Market Intelligence
 
+Actualización: [motor avanzado y fuentes híbridas](ADVANCED_GOLD_ADVISOR.md).
+US/PvP/Horde/113 ya está seleccionado explícitamente; el lanzador dedicado habilita
+actualizaciones oficiales periódicas. El estado del MVP descrito debajo es histórico.
+
 Etapa iniciada el 23/12/2026 desde `main` limpio, HEAD `d8e9db1`.
 MVP funcional de entrada manual propia, PostgreSQL, API y React. No contiene
 precios precargados ni recetas supuestamente compatibles con Forever.
