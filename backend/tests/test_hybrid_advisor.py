@@ -91,3 +91,13 @@ def test_single_source_price_anomaly_blocks_craft_and_retains_evidence():
     row=next(c for c in result.source_comparisons if c.item_key=='100')
     assert row.preferred_source is None and any('anómalo' in r for r in row.reasons)
     assert row.observations[0].price_copper=='20000'
+
+
+def test_changed_hybrid_exit_reissues_action_id_even_with_the_same_official_snapshot():
+    p=profile();view=ProfileView(revision=1,updated_at=NOW,profile=p)
+    books=[b.model_copy(update={'as_of':NOW-timedelta(minutes=5)}) for b in (book(),book('100',((20000,10),)))]
+    args=(view,snapshot(p),books,[],[],{})
+    a=build_trading_plan(*args,now=NOW,hybrid_observations=[observed(p,key='100',price=19000,effective_at=NOW)]).selected[0]
+    b=build_trading_plan(*args,now=NOW,hybrid_observations=[observed(p,key='100',price=21000,effective_at=NOW)]).selected[0]
+    assert a.snapshot_id==b.snapshot_id and a.capital_copper==b.capital_copper
+    assert a.id!=b.id and a.estimated_net_copper!=b.estimated_net_copper

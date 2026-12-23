@@ -162,3 +162,10 @@ def test_provider_rate_limit_pauses_even_without_a_cached_snapshot(monkeypatch):
     for _ in range(2):
         with pytest.raises(ProviderUnavailable):source.fetch(profile().market)
     assert len(requests)==1
+
+
+def test_disenchant_table_never_assumes_a_variant_has_the_base_items_distribution():
+    from app.advisor.disenchant import lookup
+    table=VerifiedDisenchantTable(100,'fixture','fixture','https://fixture.invalid/reviewed',NOW,(Outcome(Fraction(1),(('102',1),)),),'uncommon')
+    assert lookup('100',profile().trading_policy,(table,)) is table
+    assert lookup('g:100:60',profile().trading_policy,(table,)) is None

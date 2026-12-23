@@ -40,7 +40,7 @@ def build_trading_plan(view,snapshot,books,quotes,operations,history,*,now=None,
     native_valid=[c.preferred for c in choices.values() if c.preferred and c.preferred.source=="auctionator_verified"]
     if native_valid and (not snapshot or min(snapshot.listing_as_of,snapshot.commodity_as_of)<now-timedelta(hours=2)):
         at=min(o.effective_at for o in native_valid)
-        digest=signature(*sorted(o.reference+exact(o.unit_price) for o in native_valid))
+        digest=signature(*sorted(o.item_key+o.reference+o.effective_at.isoformat()+exact(o.unit_price) for o in native_valid))
         snapshot=SnapshotView(id="auctionator-"+digest,market_key=p.market.key,listing_as_of=at,commodity_as_of=at,received_at=max(o.received_at for o in native_valid),
             namespace="verified-auctionator-price-reference",house_id=p.market.auction_house_id or 113,content_hash=digest,item_count=len(native_valid),listing_count=0,
             primary_source="auctionator_verified",depth_available=False)
@@ -188,7 +188,8 @@ def build_trading_plan(view,snapshot,books,quotes,operations,history,*,now=None,
             exits.append(ExitComparison(exit=name,net_receipts_copper=str(value) if value is not None else None,
                                        economic_profit_copper=str(value-economic) if value is not None and name!="venta_materiales" else None,
                                        margin_vs_materials_sale_copper=str(value-material_sale-fixed) if value is not None and material_sale is not None else None,reason=reason))
-        aid=signature(snapshot.id,rid,count,chosen,capital,[(x.item_key,x.purchase_quantity,x.cost_copper) for x in purchases])
+        aid=signature(snapshot.id,rid,count,chosen,capital,economic,receipts,[(x.item_key,x.purchase_quantity,x.cost_copper) for x in purchases],
+                      sorted(o.preferred.reference+o.preferred.effective_at.isoformat() for o in choices.values() if o.preferred))
         action=TradingAction(id=aid,strategy=chosen,exit_method=exit_method,recipe_id=rid,title=recipe.name,output_item=recipe.output_item,
                              output_quantity=recipe.output_quantity,capital_copper=str(capital),economic_cost_copper=str(economic),estimated_net_copper=str(profit),
                              roi_bps=str(roi) if roi is not None else None,maximum_input_cost_copper=str(max(0,limit)),purchases=purchases,
@@ -271,7 +272,8 @@ def build_trading_plan(view,snapshot,books,quotes,operations,history,*,now=None,
             limit=min(receipt-int(policy.minimum_profit_copper),receipt*10000//(10000+policy.minimum_roi_bps))-fixed
             can=(liquid and (roi is None or roi>=policy.minimum_roi_bps) and cost<=int(p.operation_cap_copper)
                  and exit_used.get(key,0)+buy.quantity<=capacity)
-            action=TradingAction(id=signature(snapshot.id,key,strategy,iteration.get(tag,0),buy.cost),strategy=strategy,
+            action=TradingAction(id=signature(snapshot.id,key,strategy,iteration.get(tag,0),buy.cost,receipt,
+                sorted(o.preferred.reference+o.preferred.effective_at.isoformat() for o in choices.values() if o.preferred)),strategy=strategy,
                 exit_method="disenchant" if strategy=="green_disenchant" else "auction",recipe_id=None,title=f"{strategy} · {key}",output_item=key,output_quantity=buy.quantity,
                 capital_copper=str(cost),economic_cost_copper=str(cost),estimated_net_copper=str(profit),roi_bps=str(roi) if roi is not None else None,
                 maximum_input_cost_copper=str(max(0,limit)),purchases=[PurchaseLine(item_key=key,needed_quantity=1,purchase_quantity=buy.quantity,inventory_quantity=0,

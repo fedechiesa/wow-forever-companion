@@ -20,6 +20,7 @@ class VerifiedDisenchantTable:
     outcomes: tuple[Outcome,...]
     quality: str
     enchanting_required: int = 1
+    covered_variant_keys: tuple[str,...] = ()
 
     def __post_init__(self):
         if (not self.source_url.startswith("https://") or not self.build or self.verified_at.tzinfo is None or self.enchanting_required<1
@@ -37,4 +38,5 @@ VERIFIED_TABLES: tuple[VerifiedDisenchantTable,...] = ()
 
 def lookup(item_key,policy,tables=VERIFIED_TABLES):
     iid=int(item_key.split(":")[1] if item_key.startswith(("g:","gr:","p:")) else item_key)
-    return next((t for t in tables if t.item_id==iid and t.context==policy.disenchant_context and t.build==policy.forever_build),None)
+    return next((t for t in tables if t.item_id==iid and t.context==policy.disenchant_context and t.build==policy.forever_build
+                 and (item_key==str(iid) or item_key in t.covered_variant_keys)),None)
